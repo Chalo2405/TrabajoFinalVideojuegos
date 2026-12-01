@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14b531f24d98c834b8fa2236d9241b7f, type: 3}
+  m_Name: LevelCatalog
+  m_EditorClassIdentifier: WordRunner.Runtime::WordRunner.Levels.LevelCatalog
+  levels:
+  - {fileID: 11400000, guid: 079c247c01f12724b82a9845b1a20e09, type: 2}
+  - {fileID: 11400000, guid: c3b2ac2f55356f34780e32055e7ef9b3, type: 2}

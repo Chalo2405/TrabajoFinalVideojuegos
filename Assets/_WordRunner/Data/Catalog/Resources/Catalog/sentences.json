@@ -1,0 +1,22 @@
+{
+  "sentences": [
+    {"id":"s_001","wordIds":["w_i","w_eat","w_an","w_apple"],"patternId":"S_V_O","level":"A1","topic":"food","distractorIds":["w_blue","w_run","w_a"],"translationEs":"Yo como una manzana"},
+    {"id":"s_002","wordIds":["w_she","w_is","w_happy"],"patternId":"S_BE_ADJ","level":"A1","topic":"feelings","distractorIds":["w_are","w_dog","w_fast"],"translationEs":"Ella está feliz"},
+    {"id":"s_003","wordIds":["w_the","w_cat","w_is","w_on","w_the","w_table"],"patternId":"S_BE_PP","level":"A1","topic":"home","distractorIds":["w_big","w_runs"],"translationEs":"El gato está sobre la mesa"},
+    {"id":"s_004","wordIds":["w_birds","w_fly"],"patternId":"S_V","level":"A1","topic":"animals","distractorIds":["w_the","w_is","w_red"],"translationEs":"Los pájaros vuelan"},
+    {"id":"s_005","wordIds":["w_we","w_go","w_to","w_the","w_park"],"patternId":"S_V_PP","level":"A1","topic":"places","distractorIds":["w_goes","w_happy"],"translationEs":"Nosotros vamos al parque"},
+    {"id":"s_006","wordIds":["w_it","w_is","w_a","w_big","w_dog"],"patternId":"S_BE_NP","level":"A1","topic":"animals","distractorIds":["w_an","w_runs","w_small"],"translationEs":"Es un perro grande"},
+    {"id":"s_007","wordIds":["w_he","w_runs","w_fast"],"patternId":"S_V","level":"A1","topic":"sports","distractorIds":["w_run","w_is","w_cat"],"translationEs":"Él corre rápido"},
+    {"id":"s_008","wordIds":["w_they","w_play","w_football"],"patternId":"S_V_O","level":"A1","topic":"sports","distractorIds":["w_plays","w_the","w_hot"],"translationEs":"Ellos juegan fútbol"},
+    {"id":"s_009","wordIds":["w_the","w_water","w_is","w_cold"],"patternId":"S_BE_ADJ","level":"A1","topic":"weather","distractorIds":["w_are","w_hot","w_drink"],"translationEs":"El agua está fría"},
+    {"id":"s_010","wordIds":["w_my","w_sister","w_walks","w_to","w_the","w_park"],"patternId":"S_V_PP","level":"A2","topic":"family","distractorIds":["w_walk","w_in","w_happy"],"translationEs":"Mi hermana camina al parque"},
+    {"id":"s_011","wordIds":["w_the","w_book","w_is","w_under","w_the","w_bed"],"patternId":"S_BE_PP","level":"A1","topic":"home","distractorIds":["w_on","w_reads","w_blue"],"translationEs":"El libro está debajo de la cama"},
+    {"id":"s_012","wordIds":["w_the","w_teacher","w_reads","w_a","w_new","w_book"],"patternId":"S_V_O","level":"A2","topic":"school","distractorIds":["w_read","w_an","w_is"],"translationEs":"El profesor lee un libro nuevo"},
+    {"id":"s_013","wordIds":["w_you","w_are","w_a","w_good","w_student"],"patternId":"S_BE_NP","level":"A1","topic":"school","distractorIds":["w_is","w_an","w_well"],"translationEs":"Eres un buen estudiante"},
+    {"id":"s_014","wordIds":["w_the","w_baby","w_sleeps"],"patternId":"S_V","level":"A1","topic":"home","distractorIds":["w_is","w_small","w_on"],"translationEs":"El bebé duerme"},
+    {"id":"s_015","wordIds":["w_she","w_drinks","w_milk"],"patternId":"S_V_O","level":"A1","topic":"food","distractorIds":["w_drink","w_is","w_cold"],"translationEs":"Ella bebe leche"},
+    {"id":"s_016","wordIds":["w_the","w_dog","w_swims","w_in","w_the","w_river"],"patternId":"S_V_PP","level":"A2","topic":"nature","distractorIds":["w_on","w_happy","w_is"],"translationEs":"El perro nada en el río"},
+    {"id":"s_017","wordIds":["w_we","w_are","w_tired"],"patternId":"S_BE_ADJ","level":"A2","topic":"feelings","distractorIds":["w_am","w_sad","w_go"],"translationEs":"Estamos cansados"},
+    {"id":"s_018","wordIds":["w_they","w_walk","w_slowly"],"patternId":"S_V","level":"A2","topic":"places","distractorIds":["w_walks","w_the","w_new"],"translationEs":"Ellos caminan despacio"}
+  ]
+}

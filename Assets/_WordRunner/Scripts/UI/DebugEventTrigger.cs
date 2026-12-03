@@ -8,6 +8,9 @@
 //   F4 = WrongOrder (falso)
 //   F5 = MissingWord (falso)
 //   F6 = ExtraWord (falso)
+//   F7 = oración correcta falsa (suma XP y monedas)
+//   F8 = LevelCompleted falso con 3 estrellas
+//   F9 = sumar 100 XP
 //
 // F3-F6 montan solos una oración de ejemplo (nueva oración objetivo + palabras que
 // entran una a una) y luego lanzan el SentenceAnalyzed correspondiente.
@@ -20,6 +23,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using WordRunner.Core;
+using WordRunner.Progression;
 using WordRunner.Words;
 
 namespace WordRunner.UI
@@ -27,6 +31,10 @@ namespace WordRunner.UI
     public class DebugEventTrigger : MonoBehaviour
     {
         [SerializeField] private bool showHelp = true;
+        [Tooltip("F1-F6: HUD de la oración y feedback.")]
+        [SerializeField] private bool enableSentenceKeys = true;
+        [Tooltip("F7-F9: XP, monedas y pantalla de nivel completado.")]
+        [SerializeField] private bool enableProgressionKeys = true;
         [Tooltip("Segundos entre una palabra y la siguiente al montar una oración de ejemplo.")]
         [SerializeField] private float wordInterval = 0.22f;
         [SerializeField] private int maxCollected = 8;
@@ -43,12 +51,62 @@ namespace WordRunner.UI
             var kb = Keyboard.current;
             if (kb == null) return;
 
-            if (kb.f1Key.wasPressedThisFrame) CollectRandomWord();
-            if (kb.f2Key.wasPressedThisFrame) DiscardLastWord();
-            if (kb.f3Key.wasPressedThisFrame) Run(Scenario.Correct);
-            if (kb.f4Key.wasPressedThisFrame) Run(Scenario.WrongOrder);
-            if (kb.f5Key.wasPressedThisFrame) Run(Scenario.MissingWord);
-            if (kb.f6Key.wasPressedThisFrame) Run(Scenario.ExtraWord);
+            if (enableSentenceKeys)
+            {
+                if (kb.f1Key.wasPressedThisFrame) CollectRandomWord();
+                if (kb.f2Key.wasPressedThisFrame) DiscardLastWord();
+                if (kb.f3Key.wasPressedThisFrame) Run(Scenario.Correct);
+                if (kb.f4Key.wasPressedThisFrame) Run(Scenario.WrongOrder);
+                if (kb.f5Key.wasPressedThisFrame) Run(Scenario.MissingWord);
+                if (kb.f6Key.wasPressedThisFrame) Run(Scenario.ExtraWord);
+            }
+            if (enableProgressionKeys)
+            {
+                if (kb.f7Key.wasPressedThisFrame) FakeCorrectSentence();
+                if (kb.f8Key.wasPressedThisFrame) FakeLevelCompleted();
+                if (kb.f9Key.wasPressedThisFrame) AddXp(100);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // F7-F9: progresión
+        // ------------------------------------------------------------------
+
+        /// <summary>F7: lanza un SentenceAnalyzed correcto (el ProgressionManager da XP y monedas).</summary>
+        public void FakeCorrectSentence()
+        {
+            var target = RandomSentence(2, 8);
+            var words = target != null ? WordCatalog.Default.ResolveWords(target.wordIds) : new List<WordEntry>();
+            GameEvents.RaiseSentenceAnalyzed(new SentenceAnalysisResult
+            {
+                isCorrect = true,
+                patternId = target != null ? target.patternId : "S_V",
+                target = target,
+                submitted = words
+            });
+            _status = "F7: oración correcta falsa";
+        }
+
+        /// <summary>F8: lanza un LevelCompleted con 3 estrellas.</summary>
+        public void FakeLevelCompleted()
+        {
+            GameEvents.RaiseLevelCompleted(new LevelResult
+            {
+                levelId = "debug_level",
+                sentencesCorrect = 3,
+                sentencesTotal = 3,
+                mistakes = 0,
+                timeSeconds = 47f,
+                stars = 3
+            });
+            _status = "F8: nivel completado (3 estrellas)";
+        }
+
+        /// <summary>F9: suma XP directamente (para ver la barra y el banner LEVEL UP).</summary>
+        public void AddXp(int amount)
+        {
+            if (ProgressionManager.Instance != null) ProgressionManager.Instance.GrantXp(amount);
+            _status = ProgressionManager.Instance != null ? $"F9: +{amount} XP" : "F9: no hay ProgressionManager en la escena";
         }
 
         // ------------------------------------------------------------------

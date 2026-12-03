@@ -145,6 +145,7 @@ namespace WordRunner.UI
             channel.source = go.AddComponent<AudioSource>();
             channel.source.playOnAwake = false;
             channel.source.spatialBlend = 0f;
+            go.AddComponent<AudioVolumeBinder>().Category = AudioCategory.Sfx; // volumen de efectos de las opciones
         }
 
         // ------------------------------------------------------------------

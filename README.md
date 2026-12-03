@@ -291,3 +291,36 @@ Encima de los chips aparece el `hintEs` de cada error y se retira a los ~3 s. Ca
 
 ### 10.5 Pruebas
 EditMode: `CatalogContentTests` (tamaños, cobertura, validador) y `FeedbackPlacementTests` (a qué chip apunta cada error del analizador). Manual: en `UI_Feedback_Test` comprobar los 4 tipos de feedback y que el mensaje desaparece a los ~3 s; en `Gameplay` jugar el Level_01 con errores de orden, falta y sobra.
+
+---
+
+## 11. Menús, XP y economía (RF14 parcial, RF7)
+
+### 11.1 Progresión (`Scripts/Progression`) y patrón Observer
+| Pieza | Papel |
+|---|---|
+| `ProgressionConfig` (asset en `Resources/Progression`) | XP por oración y por estrella, curva de XP por nivel (`xpFirstLevel` × `xpGrowth`^(nivel-1)), monedas por oración, por nivel y por estrella |
+| `XPSystem`, `RewardEconomy` | C# puro, sin MonoBehaviour: los **sujetos** |
+| `ProgressionManager` | Escucha `SentenceAnalyzed` y `LevelCompleted`, actualiza los sistemas y publica `XPChanged`, `PlayerLeveledUp`, `CoinsChanged`. **Nunca referencia la UI** |
+| `XPHud`, `LevelUpBanner`, `LevelCompleteScreen` (`Scripts/UI`) | Las **vistas**: observadores que solo escuchan eventos |
+| `GameEvents` | El **bus**: nadie llama a nadie directamente |
+
+Recompensas por defecto: 50 XP y 5 monedas por oración correcta; al completar el nivel, 25 XP por estrella y 20 + 10 por estrella monedas. El progreso (XP, nivel, monedas y estrellas por nivel) se guarda en PlayerPrefs detrás de `IProgressStore` (`ProgressStore.Current`), listo para cambiarlo a SQLite.
+
+### 11.2 Menús (`Scenes/MainMenu`)
+- Menú principal: logo «WordRunner», fondo con parallax (3 capas de colinas) y palabras de colores flotando; Jugar (primer nivel pendiente), Seleccionar nivel, Perfil, Logros, Opciones y Salir.
+- Selección de nivel: tarjeta por nivel (nombre, MCER, estrellas). Un nivel se desbloquea al completar el anterior; los bloqueados se ven en gris con candado.
+- Opciones: volumen de música, efectos y voz, pantalla completa y resolución (PlayerPrefs, `OptionsStore`). `AudioVolumeBinder` aplica los volúmenes a los `AudioSource` hasta que exista el Audio Mixer.
+- Perfil y Logros: diseño final con el contenido «Próximamente».
+- Pausa (en `Gameplay`): Continuar, Reiniciar, Opciones y Salir al menú. Se abre al recibir `PauseToggled` y continúa con `GameManager.SetPaused(false)`.
+- Teclado y mando: `EventSystem` con `InputSystemUIInputModule` enlazado al mapa UI de `InputHub`; cada pantalla tiene su `firstSelected` y navegación explícita; foco visible (escala 1.08 y borde brillante); volver con **Esc** o **B**.
+- Fuentes y sonidos de UI se cambian en `Resources/UI/UITheme` (Fredoka/Nunito y Kenney cuando estén importados). Los fundidos usan `SceneTransition` (pantallas) y `SceneFlow` (escenas).
+
+### 11.3 Cómo montarlo
+- **WordRunner → UI → 3. Construir escena MainMenu** (la añade a Build Settings; Bootstrap ya salta a ella).
+- **WordRunner → UI → 4. Construir escena Progression_Test**: Play y teclas **F7** oración correcta · **F8** nivel completado (3 estrellas) · **F9** +100 XP.
+- **WordRunner → UI → 5. Añadir progresión y pausa a Gameplay** (*Construir todo* ya lo hace). Crea los assets `ProgressionConfig` y `UITheme` si faltan (paso 6).
+- Para volver a empezar de cero: *Edit → Clear All PlayerPrefs*.
+
+### 11.4 Pruebas
+EditMode: `ProgressionTests` (XP, subidas de nivel, economía, recompensas, almacén). Manual: en `Progression_Test` comprobar barra suave, conteo de monedas, banner LEVEL UP al llegar a 100 XP y estrellas una por una con F8; en `MainMenu` recorrer todo solo con teclado y con mando, y comprobar que Esc/B vuelven atrás; en `Gameplay` pausar con Esc, abrir Opciones, volver con Esc/B y terminar el nivel.

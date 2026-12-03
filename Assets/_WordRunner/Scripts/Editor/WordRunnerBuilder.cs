@@ -153,6 +153,7 @@ namespace WordRunner.EditorTools
 
             CreateGameplayScene(prefabs, volume, l1);
             CreateBootstrapScene();
+            MenuProgressionBuilder.CreateMainMenuScene();
             UpdateBuildSettings();
 
             AssetDatabase.SaveAssets();
@@ -364,6 +365,8 @@ namespace WordRunner.EditorTools
 
             // HUD de la oración + feedback (sustituyen al DebugHUD temporal).
             UIFeedbackBuilder.ApplyToOpenScene();
+            // Progresión (XP, monedas), pantalla de nivel completado y menú de pausa.
+            MenuProgressionBuilder.ApplyGameplayToOpenScene();
 
             BuilderUtil.EnsureFolder(BuilderUtil.Scenes);
             EditorSceneManager.SaveScene(scene, $"{BuilderUtil.Scenes}/Gameplay.unity");

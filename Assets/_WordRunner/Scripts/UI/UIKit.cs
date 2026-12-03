@@ -24,9 +24,15 @@ namespace WordRunner.UI
 
         private static Sprite _rounded;
         private static Sprite _triangleDown;
+        private static Sprite _circle;
+        private static Sprite _ring;
+        private static Sprite _star;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { _rounded = null; _triangleDown = null; }
+        private static void ResetStatics()
+        {
+            _rounded = null; _triangleDown = null; _circle = null; _ring = null; _star = null;
+        }
 
         // ------------------------------------------------------------------
         // Sprites
@@ -37,6 +43,103 @@ namespace WordRunner.UI
 
         /// <summary>Triángulo con la punta hacia abajo (cabeza de flecha).</summary>
         public static Sprite TriangleDown => _triangleDown != null ? _triangleDown : (_triangleDown = BuildTriangleDown());
+
+        /// <summary>Círculo lleno (insignias, monedas).</summary>
+        public static Sprite Circle => _circle != null ? _circle : (_circle = BuildShape("UI_Circle", 128, (x, y) =>
+        {
+            float d = new Vector2(x - 64f, y - 64f).magnitude - 62f;
+            return Mathf.Clamp01(0.5f - d);
+        }));
+
+        /// <summary>Anillo (arco del candado, marcos circulares).</summary>
+        public static Sprite Ring => _ring != null ? _ring : (_ring = BuildShape("UI_Ring", 128, (x, y) =>
+        {
+            float r = new Vector2(x - 64f, y - 64f).magnitude;
+            float d = Mathf.Max(r - 62f, 44f - r);
+            return Mathf.Clamp01(0.5f - d);
+        }));
+
+        /// <summary>Estrella de cinco puntas.</summary>
+        public static Sprite Star => _star != null ? _star : (_star = BuildShape("UI_Star", 128, StarCoverage));
+
+        private static float StarCoverage(float px, float py)
+        {
+            // Supermuestreo 3x3 para suavizar los bordes del polígono.
+            const int n = 3;
+            int inside = 0;
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                    if (InsideStar(px - 0.5f + (i + 0.5f) / n, py - 0.5f + (j + 0.5f) / n)) inside++;
+            return inside / (float)(n * n);
+        }
+
+        private static bool InsideStar(float x, float y)
+        {
+            // Polígono de 10 vértices (radios 62 y 25) con una punta hacia arriba.
+            var pts = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = Mathf.PI / 2f + i * Mathf.PI / 5f;
+                float radius = i % 2 == 0 ? 62f : 25f;
+                pts[i] = new Vector2(64f + Mathf.Cos(angle) * radius, 60f + Mathf.Sin(angle) * radius);
+            }
+            bool inside = false;
+            for (int i = 0, j = pts.Length - 1; i < pts.Length; j = i++)
+            {
+                if ((pts[i].y > y) != (pts[j].y > y) &&
+                    x < (pts[j].x - pts[i].x) * (y - pts[i].y) / (pts[j].y - pts[i].y) + pts[i].x)
+                    inside = !inside;
+            }
+            return inside;
+        }
+
+        /// <summary>Crea un sprite cuadrado a partir de una función de cobertura (0..1) por píxel.</summary>
+        private static Sprite BuildShape(string name, int size, System.Func<float, float, float> coverage)
+        {
+            var tex = NewTexture(size, size, name);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(coverage(x + 0.5f, y + 0.5f) * 255f));
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            sprite.name = name;
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
+
+        /// <summary>
+        /// Silueta de colinas que se repite sin cortes en horizontal (capas del parallax del menú).
+        /// 'seed' cambia la forma; 'height01' es la altura media (0..1) y 'variation' cuánto suben y bajan.
+        /// </summary>
+        public static Sprite Hills(Color color, int seed, float height01, float variation)
+        {
+            const int width = 512, height = 256;
+            var tex = NewTexture(width, height, "UI_Hills");
+            tex.wrapMode = TextureWrapMode.Repeat;
+            var pixels = new Color32[width * height];
+            var rng = new System.Random(seed);
+            float p1 = (float)rng.NextDouble() * 6.28f, p2 = (float)rng.NextDouble() * 6.28f, p3 = (float)rng.NextDouble() * 6.28f;
+            for (int x = 0; x < width; x++)
+            {
+                // Senos con periodos enteros: el borde izquierdo y el derecho coinciden.
+                float t = x / (float)width * Mathf.PI * 2f;
+                float h = Mathf.Sin(t * 1f + p1) * 0.5f + Mathf.Sin(t * 2f + p2) * 0.3f + Mathf.Sin(t * 5f + p3) * 0.2f;
+                float top = (height01 + h * variation) * height;
+                for (int y = 0; y < height; y++)
+                {
+                    byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(top - y) * 255f);
+                    pixels[y * width + x] = new Color32((byte)(color.r * 255f), (byte)(color.g * 255f), (byte)(color.b * 255f), a);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0f), 100f);
+            sprite.name = "UI_Hills";
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
 
         private static Sprite BuildRounded()
         {

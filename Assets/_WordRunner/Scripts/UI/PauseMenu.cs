@@ -115,11 +115,21 @@ namespace WordRunner.UI
         }
 
         /// <summary>
-        /// El mapa de juego se reactiva un fotograma después, para que la misma pulsación de Esc
-        /// con la que se cierra el menú no vuelva a pausar el juego.
+        /// El mapa de juego se reactiva cuando Esc/Start (acciones UI/Cancel y UI/Pause) ya se soltaron:
+        /// si se reactivara con la tecla aún pulsada, la misma pulsación volvería a pausar el juego.
         /// </summary>
         private IEnumerator ReenableInput()
         {
+            yield return null;
+            var asset = InputHub.Asset;
+            var cancel = asset != null ? asset.FindAction("UI/Cancel", false) : null;
+            var pause = asset != null ? asset.FindAction("UI/Pause", false) : null;
+            float waited = 0f;
+            while (waited < 1.5f && ((cancel != null && cancel.IsPressed()) || (pause != null && pause.IsPressed())))
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
             yield return null;
             if (!_open) InputHub.SetGameplayEnabled(true);
         }

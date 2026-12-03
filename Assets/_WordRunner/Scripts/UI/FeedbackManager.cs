@@ -286,17 +286,12 @@ namespace WordRunner.UI
             var lines = new List<string>();
             foreach (var e in errors.Take(MaxHintLines))
             {
-                string tag = e.type switch
-                {
-                    SentenceErrorType.WrongOrder => "Orden",
-                    SentenceErrorType.MissingWord => "Falta",
-                    _ => "Sobra"
-                };
+                // La viñeta indica el tipo de error por su color: naranja = orden, azul = falta, rojo = sobra.
                 Color tagColor = e.type == SentenceErrorType.WrongOrder ? WordRunnerPalette.Warning
                                : e.type == SentenceErrorType.MissingWord ? WordRunnerPalette.Noun
                                : WordRunnerPalette.Error;
                 string hint = string.IsNullOrEmpty(e.hintEs) ? "Revisa esta palabra" : e.hintEs;
-                lines.Add($"<color={UIKit.Hex(tagColor)}>{tag}</color>  {hint}");
+                lines.Add($"<color={UIKit.Hex(tagColor)}><size=130%>•</size></color>  {hint}");
             }
             if (errors.Count > MaxHintLines) lines.Add($"<size=26>y {errors.Count - MaxHintLines} más…</size>");
             return string.Join("\n", lines);

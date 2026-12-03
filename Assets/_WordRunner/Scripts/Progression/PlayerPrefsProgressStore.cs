@@ -7,10 +7,23 @@ namespace WordRunner.Progression
 {
     public class PlayerPrefsProgressStore : IProgressStore
     {
-        private const string StarsPrefix = "wr.stars.";
-        private const string LevelKey = "wr.player.level";
-        private const string XpKey = "wr.player.xp";
-        private const string CoinsKey = "wr.player.coins";
+        private readonly string _prefix;
+
+        /// <param name="keyPrefix">Prefijo de las claves ("" en el juego; las pruebas usan uno propio para aislarse).</param>
+        public PlayerPrefsProgressStore(string keyPrefix = "") { _prefix = keyPrefix ?? ""; }
+
+        private string StarsPrefix => _prefix + "wr.stars.";
+        private string LevelKey => _prefix + "wr.player.level";
+        private string XpKey => _prefix + "wr.player.xp";
+        private string CoinsKey => _prefix + "wr.player.coins";
+
+        /// <summary>Borra los datos de este perfil (solo con prefijo propio: nunca el perfil real si el prefijo es "").</summary>
+        public void DeleteProfile(params string[] levelIds)
+        {
+            if (_prefix.Length == 0) return;
+            PlayerPrefs.DeleteKey(LevelKey); PlayerPrefs.DeleteKey(XpKey); PlayerPrefs.DeleteKey(CoinsKey);
+            foreach (var id in levelIds) PlayerPrefs.DeleteKey(StarsPrefix + id);
+        }
 
         public int GetStars(string levelId) =>
             string.IsNullOrEmpty(levelId) ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(StarsPrefix + levelId, 0), 0, 3);

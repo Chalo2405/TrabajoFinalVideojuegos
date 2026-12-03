@@ -29,11 +29,12 @@ namespace WordRunner.UI
         public RectTransform Rect => (RectTransform)transform;
         public RectTransform Body => _body;
 
-        private RectTransform _body, _strike;
-        private Image _bg, _glow, _strikeImage;
-        private TextMeshProUGUI _label;
-        private CanvasGroup _group;
-        private LayoutElement _layout;
+        // Referencias a la jerarquía: se serializan para que funcionen al instanciar el prefab.
+        [SerializeField] private RectTransform _body, _strike;
+        [SerializeField] private Image _bg, _glow, _strikeImage;
+        [SerializeField] private TextMeshProUGUI _label;
+        [SerializeField] private CanvasGroup _group;
+        [SerializeField] private LayoutElement _layout;
         private Color _baseColor;
         private Coroutine _pulse;
 
@@ -44,7 +45,7 @@ namespace WordRunner.UI
         /// <summary>Chip con el color oficial de la categoría de la palabra.</summary>
         public static WordChip Create(RectTransform parent, WordEntry word, TMP_FontAsset font = null)
         {
-            var chip = Build(parent, word.text, WordRunnerPalette.ForPos(word.pos), font, ghost: false);
+            var chip = Make(parent, word.text, WordRunnerPalette.ForPos(word.pos), font, ghost: false);
             chip.Word = word;
             return chip;
         }
@@ -52,20 +53,37 @@ namespace WordRunner.UI
         /// <summary>Casilla fantasma: contorno translúcido con el color de la categoría esperada.</summary>
         public static WordChip CreateGhost(RectTransform parent, Color categoryColor, string label, TMP_FontAsset font = null)
         {
-            return Build(parent, label, categoryColor, font, ghost: true);
+            return Make(parent, label, categoryColor, font, ghost: true);
         }
 
-        private static WordChip Build(RectTransform parent, string text, Color color, TMP_FontAsset font, bool ghost)
+        /// <summary>Instancia el prefab del UITheme (o construye la jerarquía por código) y lo configura.</summary>
+        private static WordChip Make(RectTransform parent, string text, Color color, TMP_FontAsset font, bool ghost)
         {
-            var root = UIKit.CreateRect(ghost ? "GhostChip" : $"Chip_{text}", parent);
+            var prefab = UITheme.Current.wordChipPrefab;
+            WordChip chip;
+            if (prefab != null)
+            {
+                chip = Object.Instantiate(prefab, parent).GetComponent<WordChip>();
+            }
+            else
+            {
+                chip = BuildHierarchy(parent);
+            }
+            chip.name = ghost ? "GhostChip" : $"Chip_{text}";
+            chip.Bind(text, color, font != null ? font : UITheme.Current.bodyFont, ghost);
+            return chip;
+        }
+
+        /// <summary>Jerarquía de un chip (la usa Make y el guardado del prefab).</summary>
+        public static WordChip BuildHierarchy(Transform parent)
+        {
+            var root = UIKit.CreateRect("Chip", parent);
             var chip = root.gameObject.AddComponent<WordChip>();
-            chip.IsGhost = ghost;
-            chip._baseColor = color;
 
             // Halo (detrás) y cuerpo.
             var glowRt = UIKit.CreateRect("Glow", root);
             UIKit.Stretch(glowRt, -12f);
-            chip._glow = UIKit.AddImage(glowRt, new Color(color.r, color.g, color.b, 0f), 36f);
+            chip._glow = UIKit.AddImage(glowRt, new Color(1f, 1f, 1f, 0f), 36f);
 
             chip._body = UIKit.CreateRect("Body", root);
             UIKit.Stretch(chip._body);
@@ -73,13 +91,11 @@ namespace WordRunner.UI
 
             var bgRt = UIKit.CreateRect("Bg", chip._body);
             UIKit.Stretch(bgRt);
-            chip._bg = UIKit.AddImage(bgRt, ghost ? new Color(color.r, color.g, color.b, 0.22f) : color, 32f);
+            chip._bg = UIKit.AddImage(bgRt, Color.white, 32f);
 
             var labelRt = UIKit.CreateRect("Label", chip._body);
             UIKit.Stretch(labelRt);
-            Color textColor = ghost ? color : UIKit.ChipText;
-            chip._label = UIKit.AddText(labelRt, text, ghost ? 30f : 46f, textColor, FontStyles.Bold,
-                TextAlignmentOptions.Center, font);
+            chip._label = UIKit.AddText(labelRt, "palabra", 46f, UIKit.ChipText, FontStyles.Bold, TextAlignmentOptions.Center);
 
             var strikeRt = UIKit.CreateRect("Strike", chip._body);
             strikeRt.anchorMin = new Vector2(0f, 0.5f);
@@ -92,12 +108,32 @@ namespace WordRunner.UI
             strikeRt.localScale = new Vector3(0f, 1f, 1f);
             strikeRt.gameObject.SetActive(false);
 
-            // Ancho según el texto; el HorizontalLayoutGroup del HUD lo respeta.
-            float textWidth = chip._label.GetPreferredValues(text, 2000f, 200f).x;
             chip._layout = root.gameObject.AddComponent<LayoutElement>();
             chip._layout.preferredHeight = Height;
-            chip._layout.preferredWidth = Mathf.Clamp(textWidth + HorizontalPadding, ghost ? 150f : 110f, 420f);
+            chip._layout.preferredWidth = 110f;
             return chip;
+        }
+
+        /// <summary>Texto, colores y ancho del chip (o de la casilla fantasma).</summary>
+        private void Bind(string text, Color color, TMP_FontAsset font, bool ghost)
+        {
+            IsGhost = ghost;
+            _baseColor = color;
+            if (font != null) _label.font = font;
+            _label.text = text;
+            _label.fontSize = ghost ? 30f : 46f;
+            _label.color = ghost ? color : UIKit.ChipText;
+            _glow.color = new Color(color.r, color.g, color.b, 0f);
+            _bg.color = ghost ? new Color(color.r, color.g, color.b, 0.22f) : color;
+            _strike.localScale = new Vector3(0f, 1f, 1f);
+            _strike.gameObject.SetActive(false);
+            _body.localScale = Vector3.one;
+            _group.alpha = 1f;
+
+            // Ancho según el texto; el HorizontalLayoutGroup del HUD lo respeta.
+            float textWidth = _label.GetPreferredValues(text, 2000f, 200f).x;
+            _layout.preferredHeight = Height;
+            _layout.preferredWidth = Mathf.Clamp(textWidth + HorizontalPadding, ghost ? 150f : 110f, 420f);
         }
 
         // ------------------------------------------------------------------

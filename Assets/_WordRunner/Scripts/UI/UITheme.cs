@@ -28,6 +28,17 @@ namespace WordRunner.UI
         public AudioClip levelUpClip;     // subida de nivel
         [Range(0f, 1f)] public float volume = 0.8f;
 
+        [Header("Prefabs de UI (los crea WordRunner > UI > 7. Guardar sprites y prefabs de UI)")]
+        [Tooltip("Botón de menú (MenuButton.Create lo instancia; si falta, se construye por código).")]
+        public GameObject menuButtonPrefab;
+        public GameObject sliderRowPrefab;
+        public GameObject toggleRowPrefab;
+        public GameObject spinnerRowPrefab;
+        [Tooltip("Tarjeta de la selección de nivel.")]
+        public GameObject levelCardPrefab;
+        [Tooltip("Chip de palabra del HUD de la oración (también se usa como casilla fantasma).")]
+        public GameObject wordChipPrefab;
+
         private static UITheme _current;
 
         public static UITheme Current

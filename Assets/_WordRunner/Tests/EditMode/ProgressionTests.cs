@@ -175,8 +175,9 @@ namespace WordRunner.Tests
         [Test]
         public void Store_KeepsTheBestStarsOnly()
         {
-            var store = new PlayerPrefsProgressStore();
-            string id = "test_level_" + System.Guid.NewGuid().ToString("N");
+            // Perfil de prueba con prefijo propio: no toca las preferencias reales del jugador.
+            var store = new PlayerPrefsProgressStore("wr.test." + System.Guid.NewGuid().ToString("N") + ".");
+            string id = "test_level";
             try
             {
                 Assert.AreEqual(0, store.GetStars(id));
@@ -186,7 +187,7 @@ namespace WordRunner.Tests
                 store.SaveStars(id, 3);
                 Assert.AreEqual(3, store.GetStars(id));
             }
-            finally { PlayerPrefs.DeleteKey("wr.stars." + id); }
+            finally { store.DeleteProfile(id); }
         }
     }
 }

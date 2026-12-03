@@ -2,7 +2,7 @@
 
 Plataformas 2D en **Unity 6000.3.26f1** (6.3 LTS) + URP 2D. El jugador recoge palabras en inglés (A1–A2) y arma oraciones; un analizador las valida contra **patrones gramaticales** con programación dinámica (Damerau-Levenshtein), no por comparación literal.
 
-Esta entrega cubre **mi parte (núcleo jugable, analizador e integración)**. Todo funciona de punta a punta y está verificado con **33 pruebas EditMode + 6 PlayMode** (incluida una partida completa del Level_01 simulada).
+Esta entrega cubre **mi parte (núcleo jugable, analizador e integración)**. Todo funciona de punta a punta y está verificado con **83 pruebas EditMode y 26 PlayMode** (más 4 de capturas opcionales), incluida una partida completa del Level_01 simulada. Con los compañeros A y B integrados (catálogo, HUD, feedback, menús, XP y pausa) el detalle está en las secciones 10-14.
 
 | Inicio del nivel 1 | Zona central del nivel 1 |
 |---|---|
@@ -27,12 +27,12 @@ git clone https://github.com/Chalo2405/TrabajoFinalVideojuegos.git
 
 ### 1.3 Jugar
 1. En la ventana *Project* abre `Assets/_WordRunner/Scenes/Bootstrap.unity`.
-2. Pulsa **Play**. Bootstrap carga `MainMenu` si existe (escena del compañero B); si no, va directo al **Level_01**.
+2. Pulsa **Play**. Bootstrap carga `MainMenu` (ya está guardada y en Build Settings); desde ahí **Jugar** abre el primer nivel pendiente. Si `MainMenu` no existiera, iría directo al **Level_01**.
 3. Para probar solo el juego abre `Gameplay.unity` y pulsa Play (carga el Level_01).
-4. Al terminar el nivel, el Debug HUD (arriba a la izquierda) muestra las estrellas y los botones **Siguiente nivel** / **Reintentar**.
+4. Al terminar el nivel aparece la pantalla de resultados (estrellas, XP, monedas) con **Siguiente nivel** / **Reintentar** / **Menú**. Las escenas aisladas `UI_Feedback_Test` (F1-F6) y `Progression_Test` (F7-F9) se abren desde el Project y se prueban con Play (sección 12).
 
 ### 1.4 Ejecutar las pruebas
-*Window → General → Test Runner* → pestaña **EditMode** → *Run All* (33 pruebas) y pestaña **PlayMode** → *Run All* (6 pruebas). Todas deben salir en verde.
+*Window → General → Test Runner* → pestaña **EditMode** → *Run All* (83 pruebas) y pestaña **PlayMode** → *Run All* (26 pruebas y 4 omitidas a propósito: son las capturas de pantalla). Todas deben salir en verde. Las pruebas de interfaz usan un perfil aislado (claves `wr.test.*`) y no tocan tus preferencias reales.
 
 ### 1.5 Si algo no funciona
 | Síntoma | Solución |
@@ -73,19 +73,23 @@ Assets/_WordRunner/
       Analysis/  GrammarPattern, GrammarPatternLibrary, PatternAligner, SentenceAnalyzer, AgreementRules, SpanishHints
     Levels/      LevelData (SO), LevelCatalog, LevelLoader, LevelMap, GameManager, SceneFlow, Bootstrap,
                  ExitDoor, Checkpoint, Hazard, MovingPlatform, ParallaxLayer, CameraShaker, GameplayAudio, StarCalculator
-    UI/          SentenceHUD, WordChip, FeedbackManager, UIConfetti, UIKit, ErrorPlacement, DebugEventTrigger (HUD y feedback);
+    UI/          HUD y feedback (SentenceHUD, WordChip, FeedbackManager...), menús (MainMenuController, MenuManager, widgets...),
+                 progresión visual (XPHud, LevelUpBanner, LevelCompleteScreen), PauseMenu, UITheme, DebugEventTrigger;
                  DebugHUD (temporal, OnGUI; ya no se usa en Gameplay)
-    Progression/ (vacía: compañeros)
+    Progression/ XPSystem, RewardEconomy, RewardCalculator, ProgressionManager, ProgressionConfig, IProgressStore (PlayerPrefs)
     Editor/      Constructor automático (menú WordRunner) y captura de vista previa
-  Data/Catalog/Resources/Catalog/  words.json (183 palabras), sentences.json (65 oraciones, 6 patrones)
+  Data/Catalog/Resources/Catalog/  words.json (182 palabras), sentences.json (65 oraciones, 6 patrones)
   Data/Levels/                     Level_01.asset, Level_02.asset, PlayerMovementConfig
   Resources/Input/                 WordRunnerControls.inputactions (mapas Player y UI)
   Resources/Levels/                LevelCatalog.asset
   Art/Generated, Audio/Generated   Arte y sonido placeholder generados por código
   Art/Tiles, Art/Animation         RT_Ground (Rule Tile), T_Platform, clips y Animator del jugador
   Prefabs/                         Player, WordPickup, Checkpoint, ExitDoor, Obstacles/*, FX/*, Levels/*_Map
-  Scenes/                          Bootstrap, Gameplay
+  Scenes/                          Bootstrap, MainMenu, Gameplay, UI_Feedback_Test, Progression_Test
   Settings/                        URP 2D (UniversalRP, Renderer2D), PP_Gameplay (Bloom + Vignette), M_Particles
+  Prefabs/UI                       MenuButton, SliderRow, ToggleRow, SpinnerRow, LevelCard, WordChip
+  Resources/UI, Resources/Progression  UITheme, sprites de UI (PNG), ProgressionConfig
+  Art/Fonts, Audio/Kenney          Fredoka Bold (OFL) y carpeta de los sonidos de Kenney (ver sección 13)
   Tests/EditMode, Tests/PlayMode
 ```
 
@@ -210,7 +214,7 @@ El arte actual es **placeholder generado por código** (mismo estilo y paleta). 
 
 ## 8. Pruebas automáticas
 
-*Window → General → Test Runner* → **EditMode** (33: analizador, patrones, catálogo, estrellas) y **PlayMode** (6: suelo, nivel completo, error, descarte, pinchos, pausa).
+*Window → General → Test Runner* → **EditMode** (83: analizador, patrones, catálogo y su validador, estrellas, progresión, colocación de errores, recursos de UI guardados e importador de Kenney) y **PlayMode** (26 + 4 omitidas: suelo, nivel completo, error, descarte, pinchos, pausa y toda la interfaz: menú, foco, opciones, pausa, feedback, progresión y resultados).
 
 Por línea de comandos (PowerShell):
 
@@ -261,66 +265,98 @@ Por línea de comandos (PowerShell):
 
 ---
 
-## 10. HUD de la oración, feedback y catálogo ampliado (RF4 parcial, RF9)
+---
+
+## 10. Catálogo y HUD de la oración (compañero A: RF4 parcial, RF9)
 
 ### 10.1 Catálogo (`Resources/Catalog`)
-- `words.json`: 183 palabras A1-A2 (todas las categorías gramaticales; temas people, family, food, animals, home, school, colors, weather, daily_routine, places y otros). Incluye `am/is/are`, verbos en forma base y con `-s`, y los determinantes `a/an/the/my/your/his/her/our/their`.
-- `sentences.json`: 65 oraciones afirmativas (S_BE_ADJ 12, S_BE_NP 10, S_BE_PP 10, S_V 11, S_V_O 12, S_V_PP 10), cada una con 2-4 distractores y `translationEs`. Las 18 originales conservan su id (los niveles dependen de ellas).
-- **WordRunner → Validar catálogo** abre una ventana con el resumen (por nivel, categoría, tema y patrón) y la lista de errores/avisos: ids duplicados, `wordIds`/`distractorIds` inexistentes, oraciones que no cumplen la secuencia de su `patternId` y oraciones que el analizador no acepta. En modo batch: `-executeMethod WordRunner.EditorTools.CatalogValidatorWindow.BatchValidate`.
-- Los niveles y las palabras de nivel A2 (`level`) siguen la clasificación del Oxford 3000 / English Vocabulary Profile; conviene revisarlas con la lista oficial antes de la entrega final.
+- `words.json`: **182 palabras** A1-A2 con todas las categorías gramaticales y los temas people, family, food, animals, home, school, colors, weather, daily_routine y places (más otros). Incluye `am/is/are`, verbos en forma base y con `-s`, y los determinantes `a/an/the/my/your` (y `his/her/our/their`).
+- `sentences.json`: **65 oraciones** afirmativas (S_BE_ADJ 12, S_BE_NP 10, S_BE_PP 10, S_V 11, S_V_O 12, S_V_PP 10), con 2-4 distractores distintos y plausibles y `translationEs`. Las 18 originales conservan su id.
+- **Respaldo de las fuentes:** `Docs/Catalogo_fuentes.md` cruza **cada entrada** con The Oxford 3000 (cobertura completa: 180 de 182; las otras dos, `sofa` y `rabbit`, figuran en el EVP como A2) y con el English Vocabulary Profile (consulta **parcial**, 84 entradas; el resto queda «no consultado»). Del cruce salieron correcciones (`rainy` y `shines` no son A1-A2: sustituidas; 13 niveles ajustados a Oxford) y discrepancias abiertas (`live`, `like`...) documentadas allí.
+- **WordRunner → Validar catálogo**: ids duplicados, `wordIds`/`distractorIds` inexistentes, patrón desconocido o secuencia que no cumple el patrón, oraciones que el analizador no acepta, y resumen por nivel, categoría, tema y patrón. Resultado actual: 0 errores, 0 avisos. En batch: `-executeMethod WordRunner.EditorTools.CatalogValidatorWindow.BatchValidate`.
 
-### 10.2 HUD (`Scripts/UI/SentenceHUD`)
-- Abajo al centro: un chip redondeado por palabra recogida, con el color de su categoría. Entra con *pop* (ease out back) y sale con fundido al descartar.
-- Arriba al centro: panel con la pista (`translationEs`) y un punto por casilla (se colorean al recoger palabras). Con `TargetSentenceChanged(null)` muestra «¡Puerta abierta!».
-- Solo escucha `WordCollected`, `WordDiscarded`, `TargetSentenceChanged` y `SentenceAnalyzed`. La interfaz se crea por código al iniciar (no hay prefab que mantener).
+### 10.2 HUD (`SentenceHUD`) y feedback (`FeedbackManager`)
+- Chips redondeados por palabra recogida (color de su categoría, pop *ease out back*, fundido al descartar) y panel superior con `translationEs` y la cantidad de casillas. Solo escuchan `WordCollected`, `WordDiscarded`, `TargetSentenceChanged` y `SentenceAnalyzed`.
 
-### 10.3 Feedback (`Scripts/UI/FeedbackManager`)
 | Resultado | Qué se ve | Sonido (AudioSource propio) |
 |---|---|---|
 | Correcta | chips brillan en #2EC4B6, confeti, «Great job!» | acierto |
 | WrongOrder | chips mal ubicados tiemblan en rojo + flecha al lugar correcto | swap |
-| MissingWord | casilla fantasma parpadeando con el color de la categoría esperada | grave |
-| ExtraWord | el chip se tacha y se desvanece | pop |
+| MissingWord | casilla fantasma parpadeando, con el color de la categoría esperada, en el hueco que falta | grave (`pitch` 0.55) |
+| ExtraWord | el chip se tacha y se desvanece | pop (`pitch` 1.4) |
 
-Encima de los chips aparece el `hintEs` de cada error y se retira a los ~3 s. Cada categoría de sonido tiene su `AudioSource` (campos `success`, `swap`, `missing`, `extra`): al añadir el Audio Mixer basta con asignar su *Output*. Los clips actuales son los generados del proyecto; para usar los de Kenney (Interface Sounds / Impact Sounds) se arrastran a esos mismos campos.
+Encima de los chips aparece el `hintEs` de cada error (viñeta naranja = orden, azul = falta, roja = sobra) y se retira a los ~3 s. Los sonidos de acierto/error ya no se duplican con `GameplayAudio` (el constructor los quita de allí) y respetan el volumen de efectos de las opciones (`AudioVolumeBinder`).
 
-### 10.4 Cómo montarlo
-- **WordRunner → UI → 1. Construir escena UI_Feedback_Test**: crea `Scenes/UI_Feedback_Test.unity`. Play y teclas **F1** recoger palabra · **F2** descartar · **F3** correcta · **F4** WrongOrder · **F5** MissingWord · **F6** ExtraWord (F3-F6 montan solas una oración de ejemplo).
-- **WordRunner → UI → 2. Añadir HUD y feedback a Gameplay**: añade `HUD_Canvas` a `Gameplay.unity`, quita el `DebugHUD` y silencia los clips de acierto/error de `GameplayAudio` (para que no suenen dos veces). *Construir todo* ya lo hace al regenerar la escena.
-- `DebugEventTrigger` solo va en escenas de prueba (F1 también oculta el `DebugHUD`).
-
-### 10.5 Pruebas
-EditMode: `CatalogContentTests` (tamaños, cobertura, validador) y `FeedbackPlacementTests` (a qué chip apunta cada error del analizador). Manual: en `UI_Feedback_Test` comprobar los 4 tipos de feedback y que el mensaje desaparece a los ~3 s; en `Gameplay` jugar el Level_01 con errores de orden, falta y sobra.
+![Feedback correcto](Docs/Screenshots/ui_10_feedback_correcto.png) ![Orden](Docs/Screenshots/ui_11_feedback_orden.png)
+![Falta](Docs/Screenshots/ui_12_feedback_falta.png) ![Sobra](Docs/Screenshots/ui_13_feedback_sobra.png)
 
 ---
 
-## 11. Menús, XP y economía (RF14 parcial, RF7)
+## 11. Menús, XP y economía (compañero B: RF14 parcial, RF7)
 
 ### 11.1 Progresión (`Scripts/Progression`) y patrón Observer
 | Pieza | Papel |
 |---|---|
 | `ProgressionConfig` (asset en `Resources/Progression`) | XP por oración y por estrella, curva de XP por nivel (`xpFirstLevel` × `xpGrowth`^(nivel-1)), monedas por oración, por nivel y por estrella |
 | `XPSystem`, `RewardEconomy` | C# puro, sin MonoBehaviour: los **sujetos** |
-| `ProgressionManager` | Escucha `SentenceAnalyzed` y `LevelCompleted`, actualiza los sistemas y publica `XPChanged`, `PlayerLeveledUp`, `CoinsChanged`. **Nunca referencia la UI** |
+| `ProgressionManager` | Escucha `SentenceAnalyzed` y `LevelCompleted`, actualiza los sistemas, guarda y publica `XPChanged`, `PlayerLeveledUp`, `CoinsChanged`. **Nunca referencia la UI**; ignora una finalización repetida |
 | `XPHud`, `LevelUpBanner`, `LevelCompleteScreen` (`Scripts/UI`) | Las **vistas**: observadores que solo escuchan eventos |
 | `GameEvents` | El **bus**: nadie llama a nadie directamente |
 
-Recompensas por defecto: 50 XP y 5 monedas por oración correcta; al completar el nivel, 25 XP por estrella y 20 + 10 por estrella monedas. El progreso (XP, nivel, monedas y estrellas por nivel) se guarda en PlayerPrefs detrás de `IProgressStore` (`ProgressStore.Current`), listo para cambiarlo a SQLite.
+Por defecto: 50 XP y 5 monedas por oración correcta; al completar un nivel, 25 XP por estrella y 20 + 10 por estrella monedas. Persistencia en PlayerPrefs detrás de `IProgressStore` (`ProgressStore.Current`), listo para SQLite.
 
-### 11.2 Menús (`Scenes/MainMenu`)
-- Menú principal: logo «WordRunner», fondo con parallax (3 capas de colinas) y palabras de colores flotando; Jugar (primer nivel pendiente), Seleccionar nivel, Perfil, Logros, Opciones y Salir.
-- Selección de nivel: tarjeta por nivel (nombre, MCER, estrellas). Un nivel se desbloquea al completar el anterior; los bloqueados se ven en gris con candado.
-- Opciones: volumen de música, efectos y voz, pantalla completa y resolución (PlayerPrefs, `OptionsStore`). `AudioVolumeBinder` aplica los volúmenes a los `AudioSource` hasta que exista el Audio Mixer.
-- Perfil y Logros: diseño final con el contenido «Próximamente».
-- Pausa (en `Gameplay`): Continuar, Reiniciar, Opciones y Salir al menú. Se abre al recibir `PauseToggled` y continúa con `GameManager.SetPaused(false)`.
-- Teclado y mando: `EventSystem` con `InputSystemUIInputModule` enlazado al mapa UI de `InputHub`; cada pantalla tiene su `firstSelected` y navegación explícita; foco visible (escala 1.08 y borde brillante); volver con **Esc** o **B**.
-- Fuentes y sonidos de UI se cambian en `Resources/UI/UITheme` (Fredoka/Nunito y Kenney cuando estén importados). Los fundidos usan `SceneTransition` (pantallas) y `SceneFlow` (escenas).
+### 11.2 Menús
+- **Menú principal** (`Scenes/MainMenu`): logo «WordRunner» con **Fredoka Bold**, fondo con parallax y palabras flotando; Jugar (primer nivel pendiente), Seleccionar nivel, Perfil, Logros, Opciones y Salir. **Selección de nivel**: tarjetas con nombre, MCER y estrellas; los bloqueados, grises con candado (se desbloquean al completar el anterior). **Opciones**: música, efectos y voz, pantalla completa y resolución (se guardan y se restauran). **Perfil y Logros**: diseño final con «Próximamente».
+- **Pausa** (en `Gameplay`): se abre con la acción Pause, publica `PauseToggled`, y ofrece Continuar, Reiniciar, Opciones y Salir al menú. Con el menú abierto el mapa de entrada del juego queda desactivado.
+- **Teclado y mando**: `EventSystem` con `InputSystemUIInputModule` enlazado al mapa UI de `InputHub`; cada pantalla tiene `firstSelected`, navegación explícita y foco restaurado al volver; foco visible (escala 1.08 + borde brillante); **Esc** o **B** vuelven.
+- **Reutilizables**: `Prefabs/UI` (MenuButton, SliderRow, ToggleRow, SpinnerRow, LevelCard, WordChip) enlazados en `Resources/UI/UITheme`; el código los instancia desde ahí y, si faltan, construye la misma jerarquía. Fundidos con `SceneTransition` (pantallas) y `SceneFlow` (escenas).
 
-### 11.3 Cómo montarlo
-- **WordRunner → UI → 3. Construir escena MainMenu** (la añade a Build Settings; Bootstrap ya salta a ella).
-- **WordRunner → UI → 4. Construir escena Progression_Test**: Play y teclas **F7** oración correcta · **F8** nivel completado (3 estrellas) · **F9** +100 XP.
-- **WordRunner → UI → 5. Añadir progresión y pausa a Gameplay** (*Construir todo* ya lo hace). Crea los assets `ProgressionConfig` y `UITheme` si faltan (paso 6).
-- Para volver a empezar de cero: *Edit → Clear All PlayerPrefs*.
+![Menú](Docs/Screenshots/ui_01_menu_principal.png) ![Niveles](Docs/Screenshots/ui_02_seleccion_nivel.png)
+![Opciones](Docs/Screenshots/ui_03_opciones.png) ![Bloqueado](Docs/Screenshots/ui_05_nivel_bloqueado.png)
+![Level up](Docs/Screenshots/ui_20_level_up.png) ![Resultados](Docs/Screenshots/ui_22_resultados_final.png)
+![HUD](Docs/Screenshots/ui_30_gameplay_hud.png) ![Pausa](Docs/Screenshots/ui_31_gameplay_pausa.png)
 
-### 11.4 Pruebas
-EditMode: `ProgressionTests` (XP, subidas de nivel, economía, recompensas, almacén). Manual: en `Progression_Test` comprobar barra suave, conteo de monedas, banner LEVEL UP al llegar a 100 XP y estrellas una por una con F8; en `MainMenu` recorrer todo solo con teclado y con mando, y comprobar que Esc/B vuelven atrás; en `Gameplay` pausar con Esc, abrir Opciones, volver con Esc/B y terminar el nivel.
+---
+
+## 12. Cómo abrirlo, probarlo y regenerarlo
+
+**Abrir:** Unity **6000.3.26f1**. No hace falta ejecutar ningún constructor: las escenas (`Bootstrap`, `MainMenu`, `Gameplay`, `UI_Feedback_Test`, `Progression_Test`), los prefabs, los assets (`UITheme`, `ProgressionConfig`, fuente Fredoka) y Build Settings ya están guardados.
+
+| Qué probar | Cómo |
+|---|---|
+| Flujo principal | Abre `Bootstrap` → Play → MainMenu → Jugar → partida → Esc (pausa) → terminar el nivel → resultados |
+| Feedback (sin el núcleo) | Abre `UI_Feedback_Test` → Play. **F1** recoger palabra · **F2** descartar · **F3** correcta · **F4** WrongOrder · **F5** MissingWord · **F6** ExtraWord |
+| Progresión (sin el núcleo) | Abre `Progression_Test` → Play. **F7** oración correcta · **F8** nivel completado (3 estrellas) · **F9** +100 XP |
+| Borrar el progreso real | *Edit → Clear All PlayerPrefs* (las pruebas automáticas nunca lo tocan) |
+
+**Regenerar** (solo si hace falta; en el menú *WordRunner → UI*): 1 `UI_Feedback_Test` · 2 HUD y feedback en Gameplay · 3 `MainMenu` · 4 `Progression_Test` · 5 progresión y pausa en Gameplay · 6 assets de progresión y tema · 7 sprites y prefabs de UI · 8 asignar sonidos de Kenney · 9 fuente TMP de Fredoka · 10 **integración completa** (todo lo anterior; por línea de comandos `-executeMethod WordRunner.EditorTools.BatchIntegration.Run`) · 11 importar sonidos de Kenney (.zip). La integración completa **no** regenera mapas, prefabs de jugabilidad ni `Gameplay` desde cero: solo le añade lo que falte. *Construir todo* sí reconstruye `Gameplay`, pero vuelve a integrar HUD, feedback, progresión y pausa.
+
+---
+
+## 13. Recursos externos, fuentes y licencias
+
+| Recurso | Origen | Licencia | Estado |
+|---|---|---|---|
+| **Fredoka Bold** (`Art/Fonts`) | Google Fonts, `ofl/fredoka` (https://github.com/google/fonts/tree/main/ofl/fredoka); instancia estática `wght=700` del archivo variable | SIL OFL 1.1 (`Art/Fonts/OFL-Fredoka.txt`) | Importada, TMP Font Asset generado y usado por el logo y los títulos. Detalle en `Art/Fonts/LEEME.md` |
+| **Kenney Interface Sounds / Impact Sounds** | https://kenney.nl/assets/interface-sounds y `/impact-sounds` | CC0 1.0 | **Pendiente de importar** (ver `Audio/Kenney/LEEME.md`); mientras tanto se usan los `sfx_*.wav` generados |
+| The Oxford 3000™ by CEFR level | Oxford University Press (PDF oficial de oxfordlearnersdictionaries.com) | © OUP | Solo se consultó para verificar el catálogo (`Docs/Catalogo_fuentes.md`); no se incluye en el juego |
+| English Vocabulary Profile | Cambridge University Press & Assessment (englishprofile.org) | Uso personal y académico no comercial | Solo consulta para verificar el catálogo; atribución en `Docs/Catalogo_fuentes.md` |
+| Nunito ExtraBold (texto y palabras de la guía visual) | — | OFL | **No importada**: el campo *Body Font* del `UITheme` sigue vacío (fuente por defecto de TMP) |
+
+---
+
+## 14. Resultados verificados y pendientes
+
+**Verificado en Unity** (6000.3.23f1, sobre una copia aislada del proyecto, con compilación sin errores ni avisos, escenas generadas y guardadas, y tests ejecutados en sesiones nuevas del editor):
+- **EditMode: 83 de 83** (analizador, catálogo y validador, progresión, colocación de errores, recursos de UI y escenas guardadas, importador de Kenney).
+- **PlayMode: 26 pasan, 0 fallan, 4 omitidas** (las capturas, que solo corren con `WR_SHOTS_DIR`). Incluye: Bootstrap → MainMenu, logo con Fredoka, EventSystem único con `InputSystemUIInputModule`, orden del foco con vuelta, foco 1.08, `firstSelected` por pantalla y retorno con Esc con el foco restaurado, selección de nivel (nombre, MCER, estrellas, candado y nivel bloqueado que no inicia), Jugar → Gameplay, opciones guardadas y restauradas, volumen de música/efectos/voz sobre fuentes de prueba, integración de Gameplay (sin DebugHUD, un solo EventSystem), HUD de oración, pausa (acción Pause, `PauseToggled`, entradas del juego bloqueadas, Continuar/Reiniciar/Opciones/Salir), pantalla de resultados (Siguiente/Reintentar/Menú), `GameManager` completa el nivel una sola vez, y las escenas aisladas con F1-F6 y F7-F9 (recompensas = lo mostrado, oración incorrecta sin premio, finalización duplicada ignorada), además de las 6 pruebas de jugabilidad existentes.
+- **Revisión visual** con capturas reales de cada pantalla (carpeta `Docs/Screenshots`).
+
+**Pendiente o no verificado**
+- Ejecutar todo con **6000.3.26f1**: en la máquina de trabajo solo estaba instalada 6000.3.23f1 (misma serie 6000.3). `ProjectSettings/ProjectVersion.txt` y `packages-lock.json` no se modificaron.
+- **Sonidos de Kenney**: sin importar (sección 13).
+- **Gamepad físico**: no había mando; se verificó que las acciones UI tienen sus bindings de mando (D-pad, stick, A, B, Start) y la navegación por eventos, no una pulsación real del mando.
+- **Salir**: en el Editor detiene el Play; la rama `Application.Quit()` requiere un build.
+- **Voz**: aún no hay diálogos grabados; el control se verificó con una fuente de prueba.
+- **EVP**: cobertura parcial (ver `Docs/Catalogo_fuentes.md`).
+- Nunito ExtraBold sin importar; el Audio Mixer sigue pendiente (los volúmenes se aplican con `AudioVolumeBinder`).

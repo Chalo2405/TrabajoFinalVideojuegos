@@ -19,6 +19,9 @@ namespace WordRunner.UI
         public event Action<int> Changed;
         public int Index => _index;
 
+        /// <summary>Quita los suscriptores (al reutilizar un prefab).</summary>
+        public void ClearListeners() => Changed = null;
+
         public void Init(TextMeshProUGUI valueLabel, string[] options, int index)
         {
             _value = valueLabel;

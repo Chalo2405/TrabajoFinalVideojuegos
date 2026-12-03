@@ -26,6 +26,7 @@ namespace WordRunner.Progression
         public RewardEconomy Economy { get; private set; }
 
         private ProgressionConfig _config;
+        private LevelResult _lastCompleted;
         private IProgressStore _store;
 
         private void Awake()
@@ -72,7 +73,10 @@ namespace WordRunner.Progression
 
         private void OnLevelCompleted(LevelResult result)
         {
-            if (result == null) return;
+            // Una misma finalización no se procesa dos veces (el GameManager ya lo evita; esto protege
+            // también a quien lance el evento a mano).
+            if (result == null || ReferenceEquals(result, _lastCompleted)) return;
+            _lastCompleted = result;
             _store.SaveStars(result.levelId, result.stars);
             Grant(RewardCalculator.ForLevelCompletion(_config, result));
             _store.Flush();

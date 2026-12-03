@@ -99,7 +99,7 @@ namespace WordRunner.UI
 
             // --- Panel superior: pista de la oración objetivo ---
             _targetPanel = UIKit.CreateRect("TargetPanel", root);
-            UIKit.Place(_targetPanel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(960f, 138f));
+            UIKit.Place(_targetPanel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(800f, 138f));
             UIKit.AddImage(_targetPanel, WordRunnerPalette.Panel, 28f);
             _panelGroup = _targetPanel.gameObject.AddComponent<CanvasGroup>();
 

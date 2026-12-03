@@ -118,9 +118,19 @@ namespace WordRunner.UI
         private static int FirstCardIndex(LevelCatalog catalog, IProgressStore store) =>
             Mathf.Clamp(FirstPendingLevel(), 0, Mathf.Max(0, catalog.Count - 1));
 
-        private Selectable CreateCard(LevelData level, int index, bool unlocked, int stars)
+        /// <summary>Título de la tarjeta: «Nivel 1 · Bosque nocturno» se muestra como «Bosque nocturno» (el número ya es grande).</summary>
+        public static string CardTitle(LevelData level)
         {
-            var root = UIKit.CreateRect($"Card_{index + 1}", _grid);
+            string title = level.displayName ?? "";
+            int separator = title.IndexOf('·');
+            return separator >= 0 ? title.Substring(separator + 1).Trim() : title;
+        }
+
+        /// <summary>Jerarquía de una tarjeta (la usa CreateCard y el guardado del prefab).</summary>
+        public static RectTransform BuildCardHierarchy(Transform parent)
+        {
+            var root = UIKit.CreateRect("Card", parent);
+            root.sizeDelta = CardSize;
             var hit = root.gameObject.AddComponent<Image>();
             hit.color = new Color(0f, 0f, 0f, 0f);
 
@@ -131,76 +141,104 @@ namespace WordRunner.UI
             var glow = UIKit.AddImage(glowRt, new Color(MenuButton.FocusGlow.r, MenuButton.FocusGlow.g, MenuButton.FocusGlow.b, 0f), 44f);
             var bodyRt = UIKit.CreateRect("Body", visual);
             UIKit.Stretch(bodyRt);
-            Color normal = unlocked ? MenuButton.Normal : LockedBody;
-            Color focused = unlocked ? MenuButton.Focused : new Color(0.24f, 0.28f, 0.35f, 0.95f);
-            var body = UIKit.AddImage(bodyRt, normal, 40f);
-
-            Color textColor = unlocked ? WordRunnerPalette.Text : new Color(0.62f, 0.66f, 0.72f, 1f);
+            var body = UIKit.AddImage(bodyRt, MenuButton.Normal, 40f);
 
             // Número del nivel (grande) y nombre.
             var number = UIKit.CreateRect("Number", visual);
             UIKit.Place(number, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(26f, -14f), new Vector2(150f, 130f));
-            UIKit.AddText(number, (index + 1).ToString(), 110f, unlocked ? WordRunnerPalette.Pronoun : textColor, FontStyles.Bold,
-                TextAlignmentOptions.TopLeft, UITheme.Current.titleFont);
+            UIKit.AddText(number, "1", 110f, WordRunnerPalette.Pronoun, FontStyles.Bold, TextAlignmentOptions.TopLeft);
 
             var name = UIKit.CreateRect("Name", visual);
             UIKit.Place(name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(300f, 100f));
-            UIKit.AddText(name, level.displayName, 38f, textColor, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.bodyFont, wrap: true);
+            UIKit.AddText(name, "Nivel", 38f, WordRunnerPalette.Text, FontStyles.Bold, TextAlignmentOptions.Center, wrap: true);
 
             // Insignia del nivel MCER.
             var cefr = UIKit.CreateRect("Cefr", visual);
             UIKit.Place(cefr, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -28f), new Vector2(96f, 52f));
-            Color cefrColor = level.cefrLevel == CefrLevel.A1 ? WordRunnerPalette.Correct : WordRunnerPalette.Warning;
-            if (!unlocked) cefrColor = new Color(0.4f, 0.44f, 0.5f, 1f);
-            UIKit.AddImage(cefr, cefrColor, 22f);
+            UIKit.AddImage(cefr, WordRunnerPalette.Correct, 22f);
             var cefrText = UIKit.CreateRect("Text", cefr);
             UIKit.Stretch(cefrText);
-            UIKit.AddText(cefrText, level.cefrLevel.ToString(), 32f, UIKit.ChipText, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.bodyFont);
+            UIKit.AddText(cefrText, "A1", 32f, UIKit.ChipText, FontStyles.Bold, TextAlignmentOptions.Center);
 
-            if (unlocked) AddStars(visual, stars);
-            else AddPadlock(visual);
+            // Estrellas y candado (se muestra uno u otro).
+            var stars = UIKit.CreateRect("Stars", visual);
+            UIKit.Stretch(stars);
+            for (int s = 0; s < 3; s++)
+            {
+                var star = UIKit.CreateRect($"Star{s}", stars);
+                UIKit.Place(star, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2((s - 1) * 92f, 46f + (s == 1 ? 14f : 0f)), new Vector2(84f, 84f));
+                UIKit.AddImage(star, new Color(1f, 1f, 1f, 0.16f)).sprite = UIKit.Star;
+            }
+
+            var padlock = UIKit.CreateRect("Padlock", visual);
+            UIKit.Stretch(padlock);
+            Color metal = new Color(0.62f, 0.66f, 0.72f, 1f);
+            // El arco se dibuja primero: el cuerpo tapa su mitad inferior.
+            var shackle = UIKit.CreateRect("Shackle", padlock);
+            UIKit.Place(shackle, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(96f, 96f));
+            UIKit.AddImage(shackle, metal).sprite = UIKit.Ring;
+            var lockBody = UIKit.CreateRect("LockBody", padlock);
+            UIKit.Place(lockBody, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(120f, 92f));
+            UIKit.AddImage(lockBody, metal, 22f);
+            var keyhole = UIKit.CreateRect("Keyhole", lockBody);
+            UIKit.Place(keyhole, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22f, 22f));
+            UIKit.AddImage(keyhole, new Color(0.15f, 0.18f, 0.24f, 1f)).sprite = UIKit.Circle;
+            padlock.gameObject.SetActive(false);
 
             var button = root.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
+            root.gameObject.AddComponent<FocusFx>().Setup(visual, glow, body, MenuButton.Normal, MenuButton.Focused);
+            return root;
+        }
+
+        private Selectable CreateCard(LevelData level, int index, bool unlocked, int stars)
+        {
+            var prefab = UITheme.Current.levelCardPrefab;
+            var root = prefab != null ? (RectTransform)Instantiate(prefab, _grid).transform : BuildCardHierarchy(_grid);
+            root.name = $"Card_{index + 1}";
+            var visual = (RectTransform)root.Find("Visual");
+            var bodyFont = UITheme.Current.bodyFont;
+            var titleFont = UITheme.Current.titleFont;
+
+            Color normal = unlocked ? MenuButton.Normal : LockedBody;
+            Color focused = unlocked ? MenuButton.Focused : new Color(0.24f, 0.28f, 0.35f, 0.95f);
+            Color textColor = unlocked ? WordRunnerPalette.Text : new Color(0.62f, 0.66f, 0.72f, 1f);
+
+            var number = visual.Find("Number").GetComponent<TextMeshProUGUI>();
+            number.text = (index + 1).ToString();
+            number.color = unlocked ? WordRunnerPalette.Pronoun : textColor;
+            if (titleFont != null) number.font = titleFont;
+
+            var name = visual.Find("Name").GetComponent<TextMeshProUGUI>();
+            name.text = CardTitle(level);
+            name.color = textColor;
+            if (bodyFont != null) name.font = bodyFont;
+
+            var cefr = visual.Find("Cefr");
+            Color cefrColor = level.cefrLevel == CefrLevel.A1 ? WordRunnerPalette.Correct : WordRunnerPalette.Warning;
+            cefr.GetComponent<Image>().color = unlocked ? cefrColor : new Color(0.4f, 0.44f, 0.5f, 1f);
+            var cefrText = cefr.Find("Text").GetComponent<TextMeshProUGUI>();
+            cefrText.text = level.cefrLevel.ToString();
+            if (bodyFont != null) cefrText.font = bodyFont;
+
+            var starsGroup = visual.Find("Stars");
+            starsGroup.gameObject.SetActive(unlocked);
+            for (int s = 0; s < 3; s++)
+                starsGroup.Find($"Star{s}").GetComponent<Image>().color = s < stars ? Gold : new Color(1f, 1f, 1f, 0.16f);
+            visual.Find("Padlock").gameObject.SetActive(!unlocked);
+
+            root.GetComponent<FocusFx>().SetColors(normal, focused);
+
+            var button = root.GetComponent<Button>();
+            button.onClick.RemoveAllListeners();
             int captured = index;
             button.onClick.AddListener(() =>
             {
                 if (unlocked) { UIAudio.PlayConfirm(); _onPlay?.Invoke(captured); }
                 else { UIAudio.PlayBack(); StartCoroutine(Shake(visual)); }
             });
-            root.gameObject.AddComponent<FocusFx>().Setup(visual, glow, body, normal, focused);
             return button;
-        }
-
-        private static void AddStars(RectTransform parent, int earned)
-        {
-            for (int s = 0; s < 3; s++)
-            {
-                var star = UIKit.CreateRect($"Star{s}", parent);
-                UIKit.Place(star, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2((s - 1) * 92f, 46f + (s == 1 ? 14f : 0f)), new Vector2(84f, 84f));
-                var image = UIKit.AddImage(star, s < earned ? Gold : new Color(1f, 1f, 1f, 0.16f));
-                image.sprite = UIKit.Star;
-            }
-        }
-
-        private static void AddPadlock(RectTransform parent)
-        {
-            Color metal = new Color(0.62f, 0.66f, 0.72f, 1f);
-
-            // El arco se dibuja primero: el cuerpo tapa su mitad inferior.
-            var shackle = UIKit.CreateRect("Shackle", parent);
-            UIKit.Place(shackle, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 98f), new Vector2(104f, 104f));
-            var shackleImage = UIKit.AddImage(shackle, metal);
-            shackleImage.sprite = UIKit.Ring;
-
-            var body = UIKit.CreateRect("LockBody", parent);
-            UIKit.Place(body, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(128f, 100f));
-            UIKit.AddImage(body, metal, 22f);
-            var keyhole = UIKit.CreateRect("Keyhole", body);
-            UIKit.Place(keyhole, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22f, 22f));
-            var keyholeImage = UIKit.AddImage(keyhole, new Color(0.15f, 0.18f, 0.24f, 1f));
-            keyholeImage.sprite = UIKit.Circle;
         }
 
         private static IEnumerator Shake(RectTransform target)

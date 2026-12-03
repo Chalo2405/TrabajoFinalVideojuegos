@@ -70,7 +70,8 @@ namespace WordRunner.UI
             _logo = UIKit.CreateRect("Logo", root);
             UIKit.Place(_logo, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1400f, 190f));
             var logoText = UIKit.AddText(_logo, "WordRunner", 170f, WordRunnerPalette.Pronoun, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.titleFont);
-            logoText.outlineWidth = 0.18f;
+            logoText.outlineWidth = 0.08f;
+            logoText.characterSpacing = 4f;
             logoText.outlineColor = new Color32(13, 27, 42, 255);
 
             var subtitle = UIKit.CreateRect("Subtitle", root);

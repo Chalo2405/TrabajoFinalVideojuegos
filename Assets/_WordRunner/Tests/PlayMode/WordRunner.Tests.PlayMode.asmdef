@@ -3,6 +3,9 @@
     "rootNamespace": "WordRunner.Tests",
     "references": [
         "WordRunner.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

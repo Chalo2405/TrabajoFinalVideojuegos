@@ -28,6 +28,12 @@ namespace WordRunner.EditorTools
         public static void BuildTestScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateTestScene();
+        }
+
+        /// <summary>Crea y guarda UI_Feedback_Test.unity (sin preguntar; sustituye la escena abierta).</summary>
+        public static void CreateTestScene()
+        {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // Cámara (necesaria para el AudioListener y para que Game View no salga vacía).
@@ -62,7 +68,13 @@ namespace WordRunner.EditorTools
             string path = $"{BuilderUtil.Scenes}/Gameplay.unity";
             if (!File.Exists(path)) { Debug.LogError($"[UI] No existe {path}"); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            AddToGameplaySceneNoPrompt();
+        }
 
+        /// <summary>Abre Gameplay.unity, añade el HUD y el feedback y la guarda (sin preguntar).</summary>
+        public static void AddToGameplaySceneNoPrompt()
+        {
+            string path = $"{BuilderUtil.Scenes}/Gameplay.unity";
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             ApplyToOpenScene();
             EditorSceneManager.SaveScene(scene);
@@ -112,10 +124,16 @@ namespace WordRunner.EditorTools
 
             // Sonidos provisionales (los generados del proyecto). Para usar los de Kenney basta con
             // arrastrar los clips a estos mismos campos del FeedbackManager.
-            BuilderUtil.SetField(feedback, "success.clip", BuilderUtil.Clip("sfx_correct"));
-            BuilderUtil.SetField(feedback, "swap.clip", BuilderUtil.Clip("sfx_discard"));
-            BuilderUtil.SetField(feedback, "missing.clip", BuilderUtil.Clip("sfx_wrong"));
-            BuilderUtil.SetField(feedback, "extra.clip", BuilderUtil.Clip("sfx_pickup"));
+            AssignFeedbackClips(feedback);
+        }
+
+        /// <summary>Clips de acierto, intercambio, grave y pop (Kenney si está importado, si no los generados).</summary>
+        public static void AssignFeedbackClips(FeedbackManager feedback)
+        {
+            BuilderUtil.SetField(feedback, "success.clip", SoundSetup.Pick("confirmation_001", "sfx_correct"));
+            BuilderUtil.SetField(feedback, "swap.clip", SoundSetup.Pick("switch_001", "sfx_discard"));
+            BuilderUtil.SetField(feedback, "missing.clip", SoundSetup.Pick("impactSoft_heavy_000", "sfx_wrong"));
+            BuilderUtil.SetField(feedback, "extra.clip", SoundSetup.Pick("impactSoft_medium_000", "sfx_pickup"));
         }
     }
 }

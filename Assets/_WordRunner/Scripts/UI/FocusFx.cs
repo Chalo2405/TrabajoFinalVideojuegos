@@ -41,6 +41,14 @@ namespace WordRunner.UI
             playSound = sound;
         }
 
+        /// <summary>Cambia los colores de reposo y de foco del fondo (p. ej. tarjetas bloqueadas).</summary>
+        public void SetColors(Color normal, Color focused)
+        {
+            bodyColor = normal;
+            bodyFocusColor = focused;
+            if (body != null) body.color = normal;
+        }
+
         private void Update()
         {
             float goal = _selected ? 1f : 0f;
@@ -62,6 +70,9 @@ namespace WordRunner.UI
         public void OnSelect(BaseEventData eventData)
         {
             _selected = true;
+            // La pantalla recuerda este elemento para devolverle el foco al volver a ella.
+            var screen = GetComponentInParent<MenuScreen>();
+            if (screen != null) screen.LastSelected = GetComponent<Selectable>();
             if (playSound && Time.unscaledTime > _muteUntil) UIAudio.PlayMove();
         }
 

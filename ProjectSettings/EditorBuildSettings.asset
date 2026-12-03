@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_WordRunner/Scenes/Bootstrap.unity
     guid: 6990222b0de8cb243a8db67380fa31a5
   - enabled: 1
+    path: Assets/_WordRunner/Scenes/MainMenu.unity
+    guid: 6c3b75321cb39ad44b9a959a00a9a452
+  - enabled: 1
     path: Assets/_WordRunner/Scenes/Gameplay.unity
     guid: 16ba9c5dbc8f6604db6e0509ad5a2209
   m_configObjects: {}

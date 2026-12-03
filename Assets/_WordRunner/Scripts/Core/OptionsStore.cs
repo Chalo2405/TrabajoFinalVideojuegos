@@ -15,12 +15,25 @@ namespace WordRunner.Core
 
     public static class OptionsStore
     {
-        private const string MusicKey = "wr.opt.music";
-        private const string SfxKey = "wr.opt.sfx";
-        private const string VoiceKey = "wr.opt.voice";
-        private const string FullscreenKey = "wr.opt.fullscreen";
-        private const string ResolutionKey = "wr.opt.resolution";
         public const float DefaultVolume = 0.8f;
+
+        /// <summary>
+        /// Prefijo de las claves de PlayerPrefs. Vacío en el juego; las pruebas lo cambian (p. ej.
+        /// "wr.test.123.") para trabajar con un perfil aislado sin tocar las preferencias reales.
+        /// </summary>
+        public static string KeyPrefix { get; set; } = "";
+
+        private static string MusicKey => KeyPrefix + "wr.opt.music";
+        private static string SfxKey => KeyPrefix + "wr.opt.sfx";
+        private static string VoiceKey => KeyPrefix + "wr.opt.voice";
+        private static string FullscreenKey => KeyPrefix + "wr.opt.fullscreen";
+        private static string ResolutionKey => KeyPrefix + "wr.opt.resolution";
+
+        /// <summary>Borra las claves del perfil actual (solo las que lleven el prefijo activo).</summary>
+        public static void DeleteProfile()
+        {
+            foreach (var key in new[] { MusicKey, SfxKey, VoiceKey, FullscreenKey, ResolutionKey }) PlayerPrefs.DeleteKey(key);
+        }
 
         /// <summary>Se lanza al cambiar cualquier volumen.</summary>
         public static event Action VolumesChanged;
@@ -88,6 +101,7 @@ namespace WordRunner.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ApplySavedDisplay()
         {
+            KeyPrefix = "";
             if (Application.isEditor) return;
             if (PlayerPrefs.HasKey(FullscreenKey) || PlayerPrefs.HasKey(ResolutionKey)) ApplyDisplay();
         }

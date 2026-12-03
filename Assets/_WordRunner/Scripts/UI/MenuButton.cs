@@ -1,6 +1,7 @@
 // ============================================================================
 // RF14 - Botón de menú redondeado con foco visible (escala 1.08 + borde brillante)
-// y sonido al confirmar. Se crea por código: MenuButton.Create(...).
+// y sonido al confirmar. MenuButton.Create instancia el prefab guardado en el UITheme
+// (Prefabs/UI/MenuButton) y, si no existe, construye la misma jerarquía por código.
 // ============================================================================
 using TMPro;
 using UnityEngine;
@@ -19,8 +20,30 @@ namespace WordRunner.UI
         /// <summary>Crea un botón con texto. 'onClick' se ejecuta tras el sonido de confirmar.</summary>
         public static Button Create(Transform parent, string label, UnityAction onClick, Vector2 size, float fontSize = 40f)
         {
-            var root = UIKit.CreateRect($"Button_{label}", parent);
+            var prefab = UITheme.Current.menuButtonPrefab;
+            var root = prefab != null
+                ? Object.Instantiate(prefab, parent).GetComponent<RectTransform>()
+                : BuildHierarchy(parent);
+            root.name = $"Button_{label}";
             root.sizeDelta = size;
+
+            var text = root.GetComponentInChildren<TextMeshProUGUI>(true);
+            text.text = label;
+            text.fontSize = fontSize;
+            if (UITheme.Current.bodyFont != null) text.font = UITheme.Current.bodyFont;
+
+            var button = root.GetComponent<Button>();
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(UIAudio.PlayConfirm);
+            if (onClick != null) button.onClick.AddListener(onClick);
+            return button;
+        }
+
+        /// <summary>Jerarquía del botón (la usa Create y el guardado del prefab).</summary>
+        public static RectTransform BuildHierarchy(Transform parent)
+        {
+            var root = UIKit.CreateRect("Button", parent);
+            root.sizeDelta = new Vector2(520f, 84f);
 
             // Raíz transparente que recibe los clics; el contenido crece sobre ella.
             var hit = root.gameObject.AddComponent<Image>();
@@ -39,16 +62,14 @@ namespace WordRunner.UI
 
             var labelRt = UIKit.CreateRect("Label", visual);
             UIKit.Stretch(labelRt, 12f);
-            UIKit.AddText(labelRt, label, fontSize, WordRunnerPalette.Text, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.bodyFont);
+            UIKit.AddText(labelRt, "Botón", 40f, WordRunnerPalette.Text, FontStyles.Bold, TextAlignmentOptions.Center);
 
             var button = root.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
-            button.onClick.AddListener(UIAudio.PlayConfirm);
-            if (onClick != null) button.onClick.AddListener(onClick);
 
             root.gameObject.AddComponent<FocusFx>().Setup(visual, glow, body, Normal, Focused);
-            return button;
+            return root;
         }
     }
 }

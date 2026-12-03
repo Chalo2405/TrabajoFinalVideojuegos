@@ -44,6 +44,12 @@ namespace WordRunner.EditorTools
         public static void BuildProgressionTestScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateProgressionTestScene();
+        }
+
+        /// <summary>Crea y guarda Progression_Test.unity (sin preguntar; sustituye la escena abierta).</summary>
+        public static void CreateProgressionTestScene()
+        {
             CreateAssets();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera();
@@ -71,6 +77,13 @@ namespace WordRunner.EditorTools
             string path = $"{BuilderUtil.Scenes}/Gameplay.unity";
             if (!File.Exists(path)) { Debug.LogError($"[UI] No existe {path}"); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            AddToGameplaySceneNoPrompt();
+        }
+
+        /// <summary>Abre Gameplay.unity, añade progresión y pausa y la guarda (sin preguntar).</summary>
+        public static void AddToGameplaySceneNoPrompt()
+        {
+            string path = $"{BuilderUtil.Scenes}/Gameplay.unity";
             CreateAssets();
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             ApplyGameplayToOpenScene();
@@ -199,22 +212,22 @@ namespace WordRunner.EditorTools
             }
 
             // Sonidos provisionales (los generados del proyecto); solo se rellenan los vacíos.
-            Fill(theme, "moveClip", "sfx_discard");
-            Fill(theme, "confirmClip", "sfx_pickup");
-            Fill(theme, "backClip", "sfx_reject");
-            Fill(theme, "starClip", "sfx_checkpoint");
-            Fill(theme, "coinClip", "sfx_pickup");
-            Fill(theme, "levelUpClip", "sfx_level_complete");
+            Fill(theme, "moveClip", SoundSetup.Pick("tick_001", "sfx_discard"));
+            Fill(theme, "confirmClip", SoundSetup.Pick("click_002", "sfx_pickup"));
+            Fill(theme, "backClip", SoundSetup.Pick("back_001", "sfx_reject"));
+            Fill(theme, "starClip", SoundSetup.Pick("pluck_001", "sfx_checkpoint"));
+            Fill(theme, "coinClip", SoundSetup.Pick("tick_002", "sfx_pickup"));
+            Fill(theme, "levelUpClip", SoundSetup.Pick("confirmation_003", "sfx_level_complete"));
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();
         }
 
-        private static void Fill(UITheme theme, string field, string clipName)
+        private static void Fill(UITheme theme, string field, AudioClip clip)
         {
             var so = new SerializedObject(theme);
             var prop = so.FindProperty(field);
             if (prop == null || prop.objectReferenceValue != null) return;
-            prop.objectReferenceValue = BuilderUtil.Clip(clipName);
+            prop.objectReferenceValue = clip;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }

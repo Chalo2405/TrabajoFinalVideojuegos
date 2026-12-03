@@ -29,38 +29,65 @@ namespace WordRunner.UI
         private static Sprite _star;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics()
+        private static void ResetStatics() => ResetCache();
+
+        /// <summary>Olvida los sprites en memoria (el Editor lo usa tras guardar los PNG en Resources).</summary>
+        public static void ResetCache()
         {
             _rounded = null; _triangleDown = null; _circle = null; _ring = null; _star = null;
         }
 
         // ------------------------------------------------------------------
         // Sprites
+        // Los cinco sprites básicos se guardan como PNG en Resources/UI/Sprites (los crea
+        // WordRunner > UI > 7. Guardar sprites y prefabs de UI) para que los prefabs de UI los
+        // referencien. Si todavía no existen, se generan por código con el mismo aspecto.
         // ------------------------------------------------------------------
 
+        /// <summary>Nombres (sin extensión) de los sprites básicos guardados en Resources/UI/Sprites.</summary>
+        public static readonly string[] BuiltinSpriteNames = { "ui_rounded", "ui_triangle_down", "ui_circle", "ui_ring", "ui_star" };
+
+        private static Sprite Load(string name) => Resources.Load<Sprite>("UI/Sprites/" + name);
+
+        /// <summary>Genera (siempre por código) uno de los sprites básicos; su textura es legible para exportarla a PNG.</summary>
+        public static Sprite BuildBuiltin(string name) => name switch
+        {
+            "ui_rounded" => BuildRounded(),
+            "ui_triangle_down" => BuildTriangleDown(),
+            "ui_circle" => BuildCircle(),
+            "ui_ring" => BuildRing(),
+            _ => BuildStar()
+        };
+
         /// <summary>Rectángulo con esquinas redondeadas listo para Image.Type = Sliced.</summary>
-        public static Sprite Rounded => _rounded != null ? _rounded : (_rounded = BuildRounded());
+        public static Sprite Rounded => _rounded != null ? _rounded : (_rounded = Load("ui_rounded") ?? BuildRounded());
 
         /// <summary>Triángulo con la punta hacia abajo (cabeza de flecha).</summary>
-        public static Sprite TriangleDown => _triangleDown != null ? _triangleDown : (_triangleDown = BuildTriangleDown());
+        public static Sprite TriangleDown => _triangleDown != null ? _triangleDown : (_triangleDown = Load("ui_triangle_down") ?? BuildTriangleDown());
 
         /// <summary>Círculo lleno (insignias, monedas).</summary>
-        public static Sprite Circle => _circle != null ? _circle : (_circle = BuildShape("UI_Circle", 128, (x, y) =>
+        public static Sprite Circle => _circle != null ? _circle : (_circle = Load("ui_circle") ?? BuildCircle());
+
+        /// <summary>Anillo (arco del candado, marcos circulares).</summary>
+        public static Sprite Ring => _ring != null ? _ring : (_ring = Load("ui_ring") ?? BuildRing());
+
+        /// <summary>Estrella de cinco puntas.</summary>
+        public static Sprite Star => _star != null ? _star : (_star = Load("ui_star") ?? BuildStar());
+
+        private static Sprite BuildCircle() => BuildShape("UI_Circle", 128, (x, y) =>
         {
             float d = new Vector2(x - 64f, y - 64f).magnitude - 62f;
             return Mathf.Clamp01(0.5f - d);
-        }));
+        });
 
-        /// <summary>Anillo (arco del candado, marcos circulares).</summary>
-        public static Sprite Ring => _ring != null ? _ring : (_ring = BuildShape("UI_Ring", 128, (x, y) =>
+        private static Sprite BuildRing() => BuildShape("UI_Ring", 128, (x, y) =>
         {
             float r = new Vector2(x - 64f, y - 64f).magnitude;
             float d = Mathf.Max(r - 62f, 44f - r);
             return Mathf.Clamp01(0.5f - d);
-        }));
+        });
 
-        /// <summary>Estrella de cinco puntas.</summary>
-        public static Sprite Star => _star != null ? _star : (_star = BuildShape("UI_Star", 128, StarCoverage));
+        private static Sprite BuildStar() => BuildShape("UI_Star", 128, StarCoverage);
 
         private static float StarCoverage(float px, float py)
         {
@@ -102,7 +129,7 @@ namespace WordRunner.UI
                 for (int x = 0; x < size; x++)
                     pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(coverage(x + 0.5f, y + 0.5f) * 255f));
             tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
             sprite.name = name;
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -134,7 +161,7 @@ namespace WordRunner.UI
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             var sprite = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0f), 100f);
             sprite.name = "UI_Hills";
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -160,7 +187,7 @@ namespace WordRunner.UI
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             var sprite = Sprite.Create(tex, new Rect(0, 0, RoundedSize, RoundedSize), new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, new Vector4(RoundedRadius, RoundedRadius, RoundedRadius, RoundedRadius));
             sprite.name = "UI_Rounded";
@@ -185,7 +212,7 @@ namespace WordRunner.UI
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
             sprite.name = "UI_TriangleDown";
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -204,7 +231,7 @@ namespace WordRunner.UI
                 for (int x = 0; x < 4; x++) pixels[y * 4 + x] = c;
             }
             tex.SetPixels(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
             var sprite = Sprite.Create(tex, new Rect(0, 0, 4, height), new Vector2(0.5f, 0.5f), 100f);
             sprite.name = "UI_Gradient";
             sprite.hideFlags = HideFlags.HideAndDontSave;

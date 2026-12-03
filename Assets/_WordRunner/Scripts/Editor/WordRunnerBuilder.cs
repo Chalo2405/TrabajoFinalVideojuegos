@@ -362,7 +362,8 @@ namespace WordRunner.EditorTools
             BuilderUtil.SetField(loader, "musicSource", music);
             BuilderUtil.SetField(loader, "wordPickupPrefab", prefabs.wordPickup.GetComponent<WordPickup>());
 
-            BuilderUtil.Child(systems, "DebugHUD").AddComponent<DebugHUD>();
+            // HUD de la oración + feedback (sustituyen al DebugHUD temporal).
+            UIFeedbackBuilder.ApplyToOpenScene();
 
             BuilderUtil.EnsureFolder(BuilderUtil.Scenes);
             EditorSceneManager.SaveScene(scene, $"{BuilderUtil.Scenes}/Gameplay.unity");

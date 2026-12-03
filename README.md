@@ -73,10 +73,11 @@ Assets/_WordRunner/
       Analysis/  GrammarPattern, GrammarPatternLibrary, PatternAligner, SentenceAnalyzer, AgreementRules, SpanishHints
     Levels/      LevelData (SO), LevelCatalog, LevelLoader, LevelMap, GameManager, SceneFlow, Bootstrap,
                  ExitDoor, Checkpoint, Hazard, MovingPlatform, ParallaxLayer, CameraShaker, GameplayAudio, StarCalculator
-    UI/          DebugHUD (temporal, OnGUI)
+    UI/          SentenceHUD, WordChip, FeedbackManager, UIConfetti, UIKit, ErrorPlacement, DebugEventTrigger (HUD y feedback);
+                 DebugHUD (temporal, OnGUI; ya no se usa en Gameplay)
     Progression/ (vacía: compañeros)
     Editor/      Constructor automático (menú WordRunner) y captura de vista previa
-  Data/Catalog/Resources/Catalog/  words.json (72 palabras), sentences.json (18 oraciones, 6 patrones)
+  Data/Catalog/Resources/Catalog/  words.json (183 palabras), sentences.json (65 oraciones, 6 patrones)
   Data/Levels/                     Level_01.asset, Level_02.asset, PlayerMovementConfig
   Resources/Input/                 WordRunnerControls.inputactions (mapas Player y UI)
   Resources/Levels/                LevelCatalog.asset
@@ -189,7 +190,7 @@ Toda la comunicación es por **`GameEvents`** (contrato sin cambios de nombre). 
 | Palabras y oraciones | `WordCatalog.Default` (por id, nivel MCER y tema) |
 
 Eventos clave para el HUD: `TargetSentenceChanged` (null = puerta abierta), `WordCollected`, `WordDiscarded`, `SentenceAnalyzed` (errores con `position` para resaltar casillas), `LevelCompleted`.
-Añadido seguro: `GameEvents.ClearAllSubscribers()` se ejecuta al entrar en Play (por si se desactiva Domain Reload). **Borren `DebugHUD`** de la escena cuando su HUD esté listo.
+Añadido seguro: `GameEvents.ClearAllSubscribers()` se ejecuta al entrar en Play (por si se desactiva Domain Reload). El `DebugHUD` ya no está en `Gameplay` (lo sustituye el HUD de la sección 10).
 
 Preparado para lo que viene: `ISentenceAnalyzer` (modelo de dominio), `IWordRepository` (SQLite), `GameplayAudio` (Audio Mixer), `LevelLoader.SpawnPickup` (object pooling), `XPChanged`/`CoinsChanged` ya en el bus.
 
@@ -257,3 +258,36 @@ Por línea de comandos (PowerShell):
 ### Limitaciones conocidas (por diseño del requisito)
 - El analizador valida **estructura + palabras de contenido**, no significado: *"The table is on the cat"* se acepta porque usa los mismos sustantivos en un orden gramatical válido.
 - Los patrones con `[Determiner]` opcional aceptan *"I eat apple"*; si se quiere exigir artículo con sustantivos contables habría que añadir esa regla a `AgreementRules`.
+
+---
+
+## 10. HUD de la oración, feedback y catálogo ampliado (RF4 parcial, RF9)
+
+### 10.1 Catálogo (`Resources/Catalog`)
+- `words.json`: 183 palabras A1-A2 (todas las categorías gramaticales; temas people, family, food, animals, home, school, colors, weather, daily_routine, places y otros). Incluye `am/is/are`, verbos en forma base y con `-s`, y los determinantes `a/an/the/my/your/his/her/our/their`.
+- `sentences.json`: 65 oraciones afirmativas (S_BE_ADJ 12, S_BE_NP 10, S_BE_PP 10, S_V 11, S_V_O 12, S_V_PP 10), cada una con 2-4 distractores y `translationEs`. Las 18 originales conservan su id (los niveles dependen de ellas).
+- **WordRunner → Validar catálogo** abre una ventana con el resumen (por nivel, categoría, tema y patrón) y la lista de errores/avisos: ids duplicados, `wordIds`/`distractorIds` inexistentes, oraciones que no cumplen la secuencia de su `patternId` y oraciones que el analizador no acepta. En modo batch: `-executeMethod WordRunner.EditorTools.CatalogValidatorWindow.BatchValidate`.
+- Los niveles y las palabras de nivel A2 (`level`) siguen la clasificación del Oxford 3000 / English Vocabulary Profile; conviene revisarlas con la lista oficial antes de la entrega final.
+
+### 10.2 HUD (`Scripts/UI/SentenceHUD`)
+- Abajo al centro: un chip redondeado por palabra recogida, con el color de su categoría. Entra con *pop* (ease out back) y sale con fundido al descartar.
+- Arriba al centro: panel con la pista (`translationEs`) y un punto por casilla (se colorean al recoger palabras). Con `TargetSentenceChanged(null)` muestra «¡Puerta abierta!».
+- Solo escucha `WordCollected`, `WordDiscarded`, `TargetSentenceChanged` y `SentenceAnalyzed`. La interfaz se crea por código al iniciar (no hay prefab que mantener).
+
+### 10.3 Feedback (`Scripts/UI/FeedbackManager`)
+| Resultado | Qué se ve | Sonido (AudioSource propio) |
+|---|---|---|
+| Correcta | chips brillan en #2EC4B6, confeti, «Great job!» | acierto |
+| WrongOrder | chips mal ubicados tiemblan en rojo + flecha al lugar correcto | swap |
+| MissingWord | casilla fantasma parpadeando con el color de la categoría esperada | grave |
+| ExtraWord | el chip se tacha y se desvanece | pop |
+
+Encima de los chips aparece el `hintEs` de cada error y se retira a los ~3 s. Cada categoría de sonido tiene su `AudioSource` (campos `success`, `swap`, `missing`, `extra`): al añadir el Audio Mixer basta con asignar su *Output*. Los clips actuales son los generados del proyecto; para usar los de Kenney (Interface Sounds / Impact Sounds) se arrastran a esos mismos campos.
+
+### 10.4 Cómo montarlo
+- **WordRunner → UI → 1. Construir escena UI_Feedback_Test**: crea `Scenes/UI_Feedback_Test.unity`. Play y teclas **F1** recoger palabra · **F2** descartar · **F3** correcta · **F4** WrongOrder · **F5** MissingWord · **F6** ExtraWord (F3-F6 montan solas una oración de ejemplo).
+- **WordRunner → UI → 2. Añadir HUD y feedback a Gameplay**: añade `HUD_Canvas` a `Gameplay.unity`, quita el `DebugHUD` y silencia los clips de acierto/error de `GameplayAudio` (para que no suenen dos veces). *Construir todo* ya lo hace al regenerar la escena.
+- `DebugEventTrigger` solo va en escenas de prueba (F1 también oculta el `DebugHUD`).
+
+### 10.5 Pruebas
+EditMode: `CatalogContentTests` (tamaños, cobertura, validador) y `FeedbackPlacementTests` (a qué chip apunta cada error del analizador). Manual: en `UI_Feedback_Test` comprobar los 4 tipos de feedback y que el mensaje desaparece a los ~3 s; en `Gameplay` jugar el Level_01 con errores de orden, falta y sobra.

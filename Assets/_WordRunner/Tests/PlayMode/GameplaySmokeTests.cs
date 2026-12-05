@@ -23,6 +23,7 @@ namespace WordRunner.Tests
         private readonly List<SentenceAnalysisResult> _results = new();
         private LevelResult _levelResult;
         private int _damageEvents;
+        private string _saveDir;
 
         private void OnAnalyzed(SentenceAnalysisResult r) => _results.Add(r);
         private void OnLevelCompleted(LevelResult r) => _levelResult = r;
@@ -32,6 +33,9 @@ namespace WordRunner.Tests
         public IEnumerator LoadGameplay()
         {
             _results.Clear(); _levelResult = null; _damageEvents = 0;
+            // Guardado aislado en una carpeta temporal: las pruebas nunca tocan la partida real.
+            _saveDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "wr_smoke_" + System.Guid.NewGuid().ToString("N"));
+            WordRunner.Progression.ProgressStore.Current = new WordRunner.Progression.JsonFileProgressStore(_saveDir, migrateLegacy: false);
             SceneManager.LoadScene(SceneFlow.GameplayScene);
             float timeout = 5f;
             while ((GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) && timeout > 0f)
@@ -53,6 +57,8 @@ namespace WordRunner.Tests
             GameEvents.LevelCompleted -= OnLevelCompleted;
             GameEvents.PlayerDamaged -= OnDamaged;
             Time.timeScale = 1f;
+            WordRunner.Progression.ProgressStore.Current = null;
+            try { if (System.IO.Directory.Exists(_saveDir)) System.IO.Directory.Delete(_saveDir, true); } catch { }
         }
 
         private static PlayerController Player => Object.FindFirstObjectByType<PlayerController>();
@@ -126,6 +132,11 @@ namespace WordRunner.Tests
             }
 
             Assert.IsTrue(gm.DoorOpen, "La puerta debería abrirse tras 3 oraciones");
+
+            // RF8: 3 oleadas (6 + 5 + 8 palabras = 19 usos) sin instanciar una palabra por uso.
+            var loader = Object.FindFirstObjectByType<LevelLoader>();
+            Assert.LessOrEqual(loader.PickupsCreated, gm.Level.spawnPoints.Length + 8,
+                "Las palabras deben reutilizarse desde la reserva, no crearse en cada oración");
             var door = Object.FindFirstObjectByType<ExitDoor>();
             Assert.IsTrue(door.IsOpen);
             yield return Touch(player, (Vector2)door.transform.position + new Vector2(0f, 1f));

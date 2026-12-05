@@ -15,7 +15,7 @@ using WordRunner.Player;
 namespace WordRunner.Words
 {
     [RequireComponent(typeof(BoxCollider2D))]
-    public class WordPickup : MonoBehaviour
+    public class WordPickup : MonoBehaviour, IPoolable
     {
         [Header("Visual")]
         [SerializeField] private Transform visualRoot;
@@ -48,6 +48,24 @@ namespace WordRunner.Words
         // Si la palabra aparece/reaparece encima del jugador, no se recoge hasta que él salga y vuelva a entrar.
         private bool _blockedUntilExit;
         private float _glowBase = 1f;
+        // RF8: a dónde devolver la palabra al retirarla (la reserva del LevelLoader). Null = destruir.
+        private Action<WordPickup> _release;
+
+        /// <summary>RF8: indica a qué reserva devolver esta palabra cuando se retire.</summary>
+        public void SetReleaseCallback(Action<WordPickup> release) => _release = release;
+
+        // ---- IPoolable (RF8): reiniciar el estado al reutilizar el objeto ----
+        public void OnTakenFromPool() { }
+
+        public void OnReturnedToPool()
+        {
+            StopAllCoroutines();
+            _anim = null;
+            Collected = null;          // nadie debe seguir escuchando a una palabra reciclada
+            Entry = null;
+            IsCollected = false;
+            if (visualRoot != null) { visualRoot.localPosition = Vector3.zero; visualRoot.localScale = Vector3.one; }
+        }
 
         private void Awake()
         {
@@ -62,6 +80,8 @@ namespace WordRunner.Words
         public void Setup(WordEntry entry, Vector2 home, float appearDelay = 0f)
         {
             Entry = entry;
+            IsCollected = false;
+            _collider.enabled = true;
             _home = home;
             transform.position = home;
             name = $"Word_{entry.text}";
@@ -144,14 +164,8 @@ namespace WordRunner.Words
             Collected?.Invoke(this);
             GameEvents.RaiseWordCollected(Entry);
 
-            if (collectBurstPrefab != null)
-            {
-                var burst = Instantiate(collectBurstPrefab, transform.position, Quaternion.identity);
-                var main = burst.main;
-                main.startColor = WordRunnerPalette.ForPos(Entry.pos);
-                main.stopAction = ParticleSystemStopAction.Destroy;
-                burst.Play();
-            }
+            // RF8: el estallido sale de una reserva de partículas, no de Instantiate.
+            ParticlePool.Play(collectBurstPrefab, transform.position, WordRunnerPalette.ForPos(Entry.pos));
             if (collectClip != null) AudioSource.PlayClipAtPoint(collectClip, transform.position, sfxVolume);
 
             StartAnim(CollectRoutine());
@@ -181,10 +195,17 @@ namespace WordRunner.Words
         public void Despawn(bool animated)
         {
             if (this == null) return;
-            if (!animated || !gameObject.activeInHierarchy) { Destroy(gameObject); return; }
+            if (!animated || !gameObject.activeInHierarchy) { ReleaseOrDestroy(); return; }
             IsCollected = true;
             _collider.enabled = false;
             StartAnim(DespawnRoutine());
+        }
+
+        /// <summary>RF8: vuelve a la reserva si tiene una; si no, se destruye.</summary>
+        private void ReleaseOrDestroy()
+        {
+            if (_release != null) _release(this);
+            else Destroy(gameObject);
         }
 
         // ------------------------------------------------------------------
@@ -220,7 +241,7 @@ namespace WordRunner.Words
         private IEnumerator DespawnRoutine()
         {
             yield return Tween.Scale(visualRoot, visualRoot.localScale, Vector3.zero, 0.25f, Ease.InBack);
-            Destroy(gameObject);
+            ReleaseOrDestroy();
         }
 
         private IEnumerator ShakeRoutine()

@@ -36,7 +36,8 @@ namespace WordRunner.Progression
 
         public static IProgressStore Current
         {
-            get => _current ??= new PlayerPrefsProgressStore();
+            // RF15: guardado en archivo JSON versionado y atómico (migra lo que hubiera en PlayerPrefs).
+            get => _current ??= new JsonFileProgressStore();
             set => _current = value;
         }
 

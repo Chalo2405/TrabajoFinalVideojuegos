@@ -60,6 +60,25 @@ git clone https://github.com/Chalo2405/TrabajoFinalVideojuegos.git
 
 > Los assets generados (sprites, sonidos, prefabs, niveles, escenas) ya están en el repositorio. **No hace falta** ejecutar el constructor, salvo que quieras regenerarlos.
 
+### 1.7 Estado de los requisitos funcionales (avance 50 %)
+
+| RF | Requisito | Estado | Dónde está (principal) |
+|---|---|---|---|
+| 1 | Control de plataformas (buffer, coyote, animaciones) | ✅ Completo | `Scripts/Player/PlayerController.cs`, `PlayerAnimationController.cs` |
+| 2 | Niveles definidos por datos | ✅ Completo | `Scripts/Levels/LevelData.cs`, `LevelLoader.cs` |
+| 3 | Analizador de oraciones por patrones | ✅ Completo | `Scripts/Words/Analysis/` |
+| 4 | Catálogo ≥ 250 palabras y ≥ 100 oraciones | ✅ Completo (253 / 102) | `Data/Catalog/Resources/Catalog/*.json`, `Words/CatalogValidator.cs` |
+| 7 | XP, niveles y economía con Observer | ✅ Completo | `Scripts/Progression/` + vistas en `Scripts/UI/` |
+| 8 | Object pooling | ✅ Palabras y partículas | `Scripts/Core/ComponentPool.cs`, `ParticlePool.cs` |
+| 9 | Retroalimentación multimodal por tipo de error | ✅ Completo | `Scripts/UI/FeedbackManager.cs`, `SentenceHUD.cs` |
+| 14 | Menús navegables con teclado y mando | ✅ (Perfil y Logros con diseño "Próximamente") | `Scripts/UI/MainMenuController.cs`, `PauseMenu.cs`… |
+| 15 | Guardado versionado y robusto | ✅ Progreso y economía | `Scripts/Progression/JsonFileProgressStore.cs` |
+| 5, 6, 10, 11, 12, 13 | Modelo de dominio, dificultad dinámica, TTS, logros, panel MCER, Audio Mixer | ⏳ Entrega final | — |
+
+**RF8 (pooling):** `ComponentPool<T>` reutiliza objetos en vez de `Instantiate/Destroy`. `LevelLoader` saca las palabras de una reserva creada una vez y las devuelve al terminar cada oración; `ParticlePool` hace lo mismo con los estallidos de partículas (vuelven solos a la reserva con `OnParticleSystemStopped`). Los obstáculos ya vienen colocados en el mapa del nivel (no se crean en tiempo de juego), pero el pool es genérico y sirve igual para ellos.
+
+**RF15 (guardado):** archivo `wordrunner_save.json` en `Application.persistentDataPath` con `version` y `checksum` (SHA-256). Se escribe en `.tmp` y se reemplaza el real con `File.Replace` dejando `.bak`; si el principal está dañado se carga el respaldo, y si no hay nada se empieza de cero (migrando lo que hubiera en PlayerPrefs). Guarda en cada recompensa. Ya reserva campos para logros y modelo de dominio.
+
 ---
 
 ## 2. Estructura
@@ -267,9 +286,11 @@ Por línea de comandos (PowerShell):
 
 ---
 
-## 10. Catálogo y HUD de la oración (compañero A: RF4 parcial, RF9)
+## 10. Catálogo y HUD de la oración (compañero A: RF4, RF9)
 
 ### 10.1 Catálogo (`Resources/Catalog`)
+> **Actualización:** el catálogo se amplió a **253 palabras y 102 oraciones** (RF4 completo; ids `w_children`…`w_some` y `s_066`…`s_102`). El validador exige ahora 250 / 100. Las 71 palabras nuevas son A1-A2 de uso común pero **aún no están cruzadas** en `Docs/Catalogo_fuentes.md`. Los conteos de abajo describen la versión anterior.
+
 - `words.json`: **182 palabras** A1-A2 con todas las categorías gramaticales y los temas people, family, food, animals, home, school, colors, weather, daily_routine y places (más otros). Incluye `am/is/are`, verbos en forma base y con `-s`, y los determinantes `a/an/the/my/your` (y `his/her/our/their`).
 - `sentences.json`: **65 oraciones** afirmativas (S_BE_ADJ 12, S_BE_NP 10, S_BE_PP 10, S_V 11, S_V_O 12, S_V_PP 10), con 2-4 distractores distintos y plausibles y `translationEs`. Las 18 originales conservan su id.
 - **Respaldo de las fuentes:** `Docs/Catalogo_fuentes.md` cruza **cada entrada** con The Oxford 3000 (cobertura completa: 180 de 182; las otras dos, `sofa` y `rabbit`, figuran en el EVP como A2) y con el English Vocabulary Profile (consulta **parcial**, 84 entradas; el resto queda «no consultado»). Del cruce salieron correcciones (`rainy` y `shines` no son A1-A2: sustituidas; 13 niveles ajustados a Oxford) y discrepancias abiertas (`live`, `like`...) documentadas allí.

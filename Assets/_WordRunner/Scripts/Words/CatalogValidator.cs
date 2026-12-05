@@ -80,9 +80,9 @@ namespace WordRunner.Words
 
     public static class CatalogValidator
     {
-        // Requisitos del avance 50 % (la mitad del catálogo final).
-        public const int MinWords = 130;
-        public const int MinSentences = 50;
+        // RF4: catálogo de al menos 250 palabras y 100 oraciones objetivo.
+        public const int MinWords = 250;
+        public const int MinSentences = 100;
         public const int MinDistractors = 2;
         public const int MaxDistractors = 4;
 

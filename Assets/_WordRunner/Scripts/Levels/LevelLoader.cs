@@ -43,6 +43,11 @@ namespace WordRunner.Levels
         private SentenceEntry _waveSentence;
         private System.Random _rng;
         private Transform _wordParent;
+        private ComponentPool<WordPickup> _pickupPool; // RF8
+
+        /// <summary>RF8: palabras creadas en total (no crece al pasar de oración: se reutilizan).</summary>
+        public int PickupsCreated => _pickupPool?.CountAll ?? 0;
+        public int PickupsActive => _pickupPool?.CountActive ?? 0;
 
         private void OnEnable()
         {
@@ -168,7 +173,12 @@ namespace WordRunner.Levels
         private void SpawnPickup(WordEntry word, Vector2 position, float delay)
         {
             if (wordPickupPrefab == null) { Debug.LogError("[LevelLoader] Falta el prefab WordPickup."); return; }
-            var pickup = Instantiate(wordPickupPrefab, position, Quaternion.identity, _wordParent);
+            // RF8: la reserva se crea una vez con tantas palabras como puntos de aparición;
+            // a partir de ahí cada oración REUTILIZA las palabras retiradas de la anterior.
+            _pickupPool ??= new ComponentPool<WordPickup>(wordPickupPrefab,
+                prewarm: CurrentLevel != null && CurrentLevel.spawnPoints != null ? CurrentLevel.spawnPoints.Length : 8);
+            var pickup = _pickupPool.Get(position, _wordParent);
+            pickup.SetReleaseCallback(_pickupPool.Release);
             pickup.Setup(word, position, delay);
             pickup.Collected += OnPickupCollected;
             _wave.Add(pickup);

@@ -70,6 +70,49 @@
     {"id":"s_062","wordIds":["w_i","w_go","w_to","w_the","w_shop"],"patternId":"S_V_PP","level":"A1","topic":"places","distractorIds":["w_goes","w_in","w_am"],"translationEs":"Voy a la tienda"},
     {"id":"s_063","wordIds":["w_the","w_fish","w_swims","w_in","w_the","w_water"],"patternId":"S_V_PP","level":"A2","topic":"animals","distractorIds":["w_swim","w_on","w_is"],"translationEs":"El pez nada en el agua"},
     {"id":"s_064","wordIds":["w_the","w_students","w_study","w_in","w_the","w_classroom"],"patternId":"S_V_PP","level":"A2","topic":"school","distractorIds":["w_studies","w_on","w_is"],"translationEs":"Los estudiantes estudian en el salón de clases"},
-    {"id":"s_065","wordIds":["w_the","w_girl","w_dances","w_in","w_the","w_garden"],"patternId":"S_V_PP","level":"A2","topic":"people","distractorIds":["w_dance","w_on","w_is"],"translationEs":"La niña baila en el jardín"}
+    {"id":"s_065","wordIds":["w_the","w_girl","w_dances","w_in","w_the","w_garden"],"patternId":"S_V_PP","level":"A2","topic":"people","distractorIds":["w_dance","w_on","w_is"],"translationEs":"La niña baila en el jardín"},
+
+    {"id":"s_066","wordIds":["w_the","w_children","w_are","w_happy"],"patternId":"S_BE_ADJ","level":"A1","topic":"family","distractorIds":["w_is","w_sad","w_family"],"translationEs":"Los niños están felices"},
+    {"id":"s_067","wordIds":["w_my","w_aunt","w_is","w_kind"],"patternId":"S_BE_ADJ","level":"A2","topic":"family","distractorIds":["w_are","w_uncle","w_funny"],"translationEs":"Mi tía es amable"},
+    {"id":"s_068","wordIds":["w_the","w_street","w_is","w_busy"],"patternId":"S_BE_ADJ","level":"A1","topic":"places","distractorIds":["w_are","w_quiet","w_park"],"translationEs":"La calle está concurrida"},
+    {"id":"s_069","wordIds":["w_the","w_sandwich","w_is","w_delicious"],"patternId":"S_BE_ADJ","level":"A1","topic":"food","distractorIds":["w_are","w_dirty","w_rice"],"translationEs":"El sándwich está delicioso"},
+    {"id":"s_070","wordIds":["w_my","w_room","w_is","w_clean"],"patternId":"S_BE_ADJ","level":"A1","topic":"home","distractorIds":["w_dirty","w_are","w_kitchen"],"translationEs":"Mi habitación está limpia"},
+    {"id":"s_071","wordIds":["w_the","w_lake","w_is","w_quiet"],"patternId":"S_BE_ADJ","level":"A2","topic":"nature","distractorIds":["w_are","w_busy","w_sea"],"translationEs":"El lago está tranquilo"},
+
+    {"id":"s_072","wordIds":["w_he","w_is","w_a","w_funny","w_boy"],"patternId":"S_BE_NP","level":"A1","topic":"people","distractorIds":["w_an","w_are","w_girl"],"translationEs":"Él es un niño divertido"},
+    {"id":"s_073","wordIds":["w_it","w_is","w_an","w_easy","w_song"],"patternId":"S_BE_NP","level":"A1","topic":"music","distractorIds":["w_a","w_are","w_difficult"],"translationEs":"Es una canción fácil"},
+    {"id":"s_074","wordIds":["w_my","w_uncle","w_is","w_a","w_doctor"],"patternId":"S_BE_NP","level":"A1","topic":"family","distractorIds":["w_an","w_are","w_teacher"],"translationEs":"Mi tío es doctor"},
+    {"id":"s_075","wordIds":["w_she","w_is","w_a","w_young","w_teacher"],"patternId":"S_BE_NP","level":"A1","topic":"school","distractorIds":["w_an","w_old","w_are"],"translationEs":"Ella es una profesora joven"},
+    {"id":"s_076","wordIds":["w_it","w_is","w_a","w_long","w_train"],"patternId":"S_BE_NP","level":"A1","topic":"transport","distractorIds":["w_an","w_short","w_are"],"translationEs":"Es un tren largo"},
+    {"id":"s_077","wordIds":["w_they","w_are","w_my","w_children"],"patternId":"S_BE_NP","level":"A1","topic":"family","distractorIds":["w_is","w_family","w_friend"],"translationEs":"Ellos son mis hijos"},
+
+    {"id":"s_078","wordIds":["w_the","w_ball","w_is","w_under","w_the","w_table"],"patternId":"S_BE_PP","level":"A1","topic":"sports","distractorIds":["w_on","w_are","w_box"],"translationEs":"La pelota está debajo de la mesa"},
+    {"id":"s_079","wordIds":["w_my","w_phone","w_is","w_in","w_the","w_bag"],"patternId":"S_BE_PP","level":"A1","topic":"home","distractorIds":["w_on","w_are","w_box"],"translationEs":"Mi teléfono está en la mochila"},
+    {"id":"s_080","wordIds":["w_the","w_duck","w_is","w_on","w_the","w_lake"],"patternId":"S_BE_PP","level":"A2","topic":"animals","distractorIds":["w_in","w_are","w_river"],"translationEs":"El pato está en el lago"},
+    {"id":"s_081","wordIds":["w_we","w_are","w_at","w_the","w_zoo"],"patternId":"S_BE_PP","level":"A1","topic":"places","distractorIds":["w_is","w_in","w_farm"],"translationEs":"Estamos en el zoológico"},
+    {"id":"s_082","wordIds":["w_the","w_flower","w_is","w_in","w_the","w_garden"],"patternId":"S_BE_PP","level":"A1","topic":"nature","distractorIds":["w_on","w_are","w_tree"],"translationEs":"La flor está en el jardín"},
+    {"id":"s_083","wordIds":["w_the","w_picture","w_is","w_on","w_the","w_door"],"patternId":"S_BE_PP","level":"A1","topic":"home","distractorIds":["w_under","w_are","w_window"],"translationEs":"El cuadro está en la puerta"},
+
+    {"id":"s_084","wordIds":["w_the","w_children","w_play","w_together"],"patternId":"S_V","level":"A1","topic":"family","distractorIds":["w_plays","w_is","w_slowly"],"translationEs":"Los niños juegan juntos"},
+    {"id":"s_085","wordIds":["w_my","w_aunt","w_sings","w_loudly"],"patternId":"S_V","level":"A2","topic":"music","distractorIds":["w_sing","w_is","w_slowly"],"translationEs":"Mi tía canta fuerte"},
+    {"id":"s_086","wordIds":["w_we","w_walk","w_together"],"patternId":"S_V","level":"A1","topic":"people","distractorIds":["w_walks","w_are","w_late"],"translationEs":"Caminamos juntos"},
+    {"id":"s_087","wordIds":["w_the","w_dog","w_jumps"],"patternId":"S_V","level":"A1","topic":"animals","distractorIds":["w_jump","w_is","w_big"],"translationEs":"El perro salta"},
+    {"id":"s_088","wordIds":["w_i","w_write","w_carefully"],"patternId":"S_V","level":"A2","topic":"school","distractorIds":["w_writes","w_am","w_fast"],"translationEs":"Escribo con cuidado"},
+    {"id":"s_089","wordIds":["w_my","w_son","w_runs","w_fast"],"patternId":"S_V","level":"A1","topic":"family","distractorIds":["w_run","w_is","w_late"],"translationEs":"Mi hijo corre rápido"},
+
+    {"id":"s_090","wordIds":["w_i","w_drink","w_coffee"],"patternId":"S_V_O","level":"A1","topic":"food","distractorIds":["w_drinks","w_juice","w_am"],"translationEs":"Tomo café"},
+    {"id":"s_091","wordIds":["w_she","w_writes","w_a","w_letter"],"patternId":"S_V_O","level":"A1","topic":"school","distractorIds":["w_write","w_an","w_is"],"translationEs":"Ella escribe una carta"},
+    {"id":"s_092","wordIds":["w_he","w_rides","w_a","w_bike"],"patternId":"S_V_O","level":"A1","topic":"transport","distractorIds":["w_ride","w_an","w_is"],"translationEs":"Él monta bicicleta"},
+    {"id":"s_093","wordIds":["w_my","w_daughter","w_eats","w_rice"],"patternId":"S_V_O","level":"A1","topic":"food","distractorIds":["w_eat","w_sandwich","w_is"],"translationEs":"Mi hija come arroz"},
+    {"id":"s_094","wordIds":["w_we","w_help","w_our","w_family"],"patternId":"S_V_O","level":"A1","topic":"family","distractorIds":["w_helps","w_is","w_their"],"translationEs":"Ayudamos a nuestra familia"},
+    {"id":"s_095","wordIds":["w_the","w_boy","w_has","w_a","w_new","w_phone"],"patternId":"S_V_O","level":"A1","topic":"home","distractorIds":["w_have","w_an","w_old"],"translationEs":"El niño tiene un teléfono nuevo"},
+    {"id":"s_096","wordIds":["w_they","w_watch","w_the","w_train"],"patternId":"S_V_O","level":"A1","topic":"transport","distractorIds":["w_watches","w_is","w_bus"],"translationEs":"Ellos miran el tren"},
+
+    {"id":"s_097","wordIds":["w_we","w_listen","w_to","w_the","w_music"],"patternId":"S_V_PP","level":"A1","topic":"music","distractorIds":["w_listens","w_is","w_song"],"translationEs":"Escuchamos la música"},
+    {"id":"s_098","wordIds":["w_the","w_children","w_go","w_to","w_the","w_zoo"],"patternId":"S_V_PP","level":"A1","topic":"places","distractorIds":["w_goes","w_in","w_is"],"translationEs":"Los niños van al zoológico"},
+    {"id":"s_099","wordIds":["w_the","w_cat","w_climbs","w_into","w_the","w_box"],"patternId":"S_V_PP","level":"A2","topic":"animals","distractorIds":["w_climb","w_on","w_is"],"translationEs":"El gato se mete en la caja"},
+    {"id":"s_100","wordIds":["w_my","w_uncle","w_works","w_on","w_the","w_farm"],"patternId":"S_V_PP","level":"A1","topic":"places","distractorIds":["w_work","w_in","w_is"],"translationEs":"Mi tío trabaja en la granja"},
+    {"id":"s_101","wordIds":["w_the","w_bird","w_flies","w_over","w_the","w_tree"],"patternId":"S_V_PP","level":"A2","topic":"animals","distractorIds":["w_fly","w_under","w_is"],"translationEs":"El pájaro vuela sobre el árbol"},
+    {"id":"s_102","wordIds":["w_i","w_ride","w_to","w_the","w_park"],"patternId":"S_V_PP","level":"A1","topic":"transport","distractorIds":["w_rides","w_am","w_in"],"translationEs":"Voy en bicicleta al parque"}
   ]
 }

@@ -57,13 +57,18 @@ namespace WordRunner.Player
         {
             GameEvents.PauseToggled += OnPauseToggled;
             GameEvents.LevelCompleted += OnLevelCompleted;
+            GameEvents.EditModeChanged += OnEditModeChanged;
         }
 
         private void OnDisable()
         {
             GameEvents.PauseToggled -= OnPauseToggled;
             GameEvents.LevelCompleted -= OnLevelCompleted;
+            GameEvents.EditModeChanged -= OnEditModeChanged;
         }
+
+        // En el modo editor de la oración el jugador se queda quieto (A / D mueven palabras).
+        private void OnEditModeChanged(bool editing) => SetControlLock(editing);
 
         private void OnPauseToggled(bool paused) => SetControlLock(paused);
         private void OnLevelCompleted(LevelResult _) => SetControlLock(true);
@@ -165,11 +170,16 @@ namespace WordRunner.Player
             _rb.linearVelocity = v;
         }
 
+        /// <summary>Ancho máximo de la caja de suelo (algo menos que la cápsula de 0.62).</summary>
+        public const float MaxGroundCheckWidth = 0.5f;
+
         /// <summary>Detecta el suelo con una caja bajo los pies, filtrada por LayerMask.</summary>
         private void CheckGround()
         {
             Vector2 center = (Vector2)transform.position + config.groundCheckOffset;
-            Collider2D hit = Physics2D.OverlapBox(center, config.groundCheckSize, 0f, config.groundLayers);
+            // La caja nunca es más ancha que el cuerpo: así una pared no cuenta como suelo (sin escalar paredes).
+            var size = new Vector2(Mathf.Min(config.groundCheckSize.x, MaxGroundCheckWidth), config.groundCheckSize.y);
+            Collider2D hit = Physics2D.OverlapBox(center, size, 0f, config.groundLayers);
             Rigidbody2D body = hit != null ? hit.attachedRigidbody : null;
             bool movingGround = body != null && body.bodyType == RigidbodyType2D.Kinematic;
             float groundVelY = movingGround ? body.linearVelocity.y : 0f;

@@ -1,8 +1,14 @@
 // ============================================================================
 // Navegación entre escenas con fundido. API estática para todo el equipo:
-//   SceneFlow.LoadMainMenu();      SceneFlow.LoadLevel(0);
+//   SceneFlow.LoadMainMenu();      SceneFlow.LoadLevel(nivelDeIngles);
 //   SceneFlow.RestartLevel();      SceneFlow.LoadNextLevel();
 // Escenas esperadas en Build Settings: Bootstrap, MainMenu (de B), Gameplay.
+//
+// Con la dificultad dinámica un "nivel" es un NIVEL DE INGLÉS (0 = A1 · Inicial ...
+// 5 = A2 · Avanzado), no un mapa fijo: cada partida se genera al momento.
+//   LoadLevel(n)    -> empezar en el nivel n (Seleccionar nivel)
+//   LoadNextLevel() -> nueva partida con el nivel que el jugador tenga ahora
+//   RestartLevel()  -> nueva partida empezando en el mismo nivel que la anterior
 // ============================================================================
 using System.Collections;
 using UnityEngine;
@@ -17,43 +23,61 @@ namespace WordRunner.Levels
         public const string MainMenuScene = "MainMenu";
         public const string GameplayScene = "Gameplay";
 
-        /// <summary>Índice del nivel elegido (en LevelCatalog). -1 = usar el nivel por defecto de la escena.</summary>
+        /// <summary>Nivel de inglés con el que empezó la partida actual (-1 = aún no hay partida).</summary>
         public static int CurrentLevelIndex { get; private set; } = -1;
+        /// <summary>Nivel pedido para la próxima partida (-1 = el que tenga guardado el jugador).</summary>
+        public static int RequestedTier { get; private set; } = -1;
         public static bool IsLoading { get; private set; }
 
+        /// <summary>Solo pruebas: forzar el mapa (índice en LevelCatalog) y la semilla aleatoria (0 = aleatoria).</summary>
+        public static int ForcedMapIndex { get; set; } = -1;
+        public static int StageSeed { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { CurrentLevelIndex = -1; IsLoading = false; }
+        private static void ResetStatics()
+        {
+            CurrentLevelIndex = -1; RequestedTier = -1; IsLoading = false;
+            ForcedMapIndex = -1; StageSeed = 0;
+        }
 
         public static bool MainMenuAvailable => Application.CanStreamedLevelBeLoaded(MainMenuScene);
 
-        /// <summary>Lo usa Bootstrap: menú si existe, si no el primer nivel.</summary>
+        /// <summary>Lo usa Bootstrap: menú si existe, si no una partida.</summary>
         public static void LoadMainMenuOrFirstLevel()
         {
             if (MainMenuAvailable) LoadMainMenu();
-            else LoadLevel(0);
+            else LoadNextLevel();
         }
 
         public static void LoadMainMenu() => Load(MainMenuScene);
 
-        public static void LoadLevel(int index)
+        /// <summary>Partida empezando en un nivel de inglés concreto.</summary>
+        public static void LoadLevel(int tier)
         {
-            CurrentLevelIndex = index;
+            RequestedTier = Mathf.Max(0, tier);
             Load(GameplayScene);
         }
 
-        public static void RestartLevel() => Load(GameplayScene);
-
-        /// <summary>Carga el siguiente nivel del catálogo; si no hay más, vuelve al menú (o al primero).</summary>
-        public static void LoadNextLevel()
+        /// <summary>Nueva partida con el mismo nivel de inicio que la anterior (contenido nuevo).</summary>
+        public static void RestartLevel()
         {
-            var catalog = LevelCatalog.Instance;
-            int next = Mathf.Max(0, CurrentLevelIndex) + 1;
-            if (catalog != null && next < catalog.Count) LoadLevel(next);
-            else LoadMainMenuOrFirstLevel();
+            RequestedTier = CurrentLevelIndex;
+            Load(GameplayScene);
         }
 
-        /// <summary>Permite que el LevelLoader registre qué nivel se está jugando cuando se abre Gameplay directo.</summary>
-        public static void NotifyLevelStarted(int index) => CurrentLevelIndex = index;
+        /// <summary>Siguiente partida: el nivel lo decide la dificultad dinámica.</summary>
+        public static void LoadNextLevel()
+        {
+            RequestedTier = -1;
+            Load(GameplayScene);
+        }
+
+        /// <summary>El LevelLoader registra con qué nivel empezó la partida.</summary>
+        public static void NotifyLevelStarted(int tier)
+        {
+            CurrentLevelIndex = tier;
+            RequestedTier = -1; // la petición ya se usó
+        }
 
         private static void Load(string scene)
         {

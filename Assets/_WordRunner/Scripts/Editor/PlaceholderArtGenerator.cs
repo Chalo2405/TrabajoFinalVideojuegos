@@ -281,6 +281,29 @@ namespace WordRunner.EditorTools
             for (int i = 0; i < 3; i++) sign.Rect(5 + i, 10 + (i == 1 ? 0 : 0), 1, 2, Outline);
             sign.Rect(14, 9, 1, 4, Wood); sign.Set(15, 11, Wood);
             Save(sign, "deco_sign", new Vector2(0.5f, 0f));
+
+            // Trampolín (16x12): almohadilla roja, muelle metálico y base.
+            var spring = new Canvas(16, 12);
+            spring.Ascii(new[]
+            {
+                ".oooooooooooooo.",
+                "orrrrrrrrrrrrrro",
+                "oRRRRRRRRRRRRRRo",
+                ".oooooooooooooo.",
+                "....ommmmmmo....",
+                ".....oddddo.....",
+                "....ommmmmmo....",
+                ".....oddddo.....",
+                "....ommmmmmo....",
+                "..oooooooooooo..",
+                "..oMMMMMMMMMMo..",
+                "..oooooooooooo..",
+            }, ch => ch switch
+            {
+                'o' => Outline, 'r' => Hex("#F25F5C"), 'R' => Hex("#C2403D"),
+                'm' => Metal, 'd' => MetalDark, 'M' => MetalDark, _ => (Color32?)null
+            });
+            Save(spring, "spring", new Vector2(0.5f, 0f));
         }
 
         // ---------------- Personaje (16x16, pivote en los pies) ----------------
@@ -391,6 +414,42 @@ namespace WordRunner.EditorTools
                 }
             }
             Save(trees, "bg_trees", new Vector2(0.5f, 0f), repeat: true, fullRect: true);
+
+            // --- Fondos por tema (un cielo propio por mapa y siluetas neutras que se tiñen) ---
+            SaveSky("bg_sky_sunset", Hex("#3B2A5A"), Hex("#FF9E7A"), rng, 25, new Color32(255, 230, 200, 255));
+            SaveSky("bg_sky_dawn", Hex("#173350"), Hex("#7FD8E0"), rng, 45, new Color32(220, 250, 255, 255));
+            SaveSky("bg_sky_day", Hex("#4A5BB0"), Hex("#C8B6FF"), rng, 15, new Color32(255, 255, 255, 255));
+            SaveSky("bg_sky_cave", Hex("#0B061C"), Hex("#2A1650"), rng, 60, new Color32(120, 240, 255, 255));
+            SaveSky("bg_sky_pink", Hex("#5E4A9C"), Hex("#FFC8E8"), rng, 35, new Color32(255, 240, 250, 255));
+            var white = new Color32(255, 255, 255, 255);
+            SaveSilhouette("bg_mountains_n", 128, 72, white, new System.Random(11), baseH: 26, amps: new[] { 18f, 9f, 4f }, freqs: new[] { 1, 3, 7 });
+            SaveSilhouette("bg_hills_n", 128, 56, white, new System.Random(12), baseH: 22, amps: new[] { 8f, 5f, 2f }, freqs: new[] { 2, 4, 9 });
+            var treesN = new Canvas(128, 56);
+            treesN.Rect(0, 0, 128, 10, white);
+            var trng = new System.Random(13);
+            foreach (int tx in treeX)
+            {
+                int h = 26 + trng.Next(20);
+                for (int y = 0; y < h; y++)
+                {
+                    int half = Mathf.Max(1, (h - y) / 3);
+                    for (int x = tx - half; x <= tx + half; x++) treesN.Set((x + 128) % 128, y + 6, white);
+                }
+            }
+            Save(treesN, "bg_trees_n", new Vector2(0.5f, 0f), repeat: true, fullRect: true);
+        }
+
+        /// <summary>Cielo en degradado (abajo -> arriba) con estrellas o destellos.</summary>
+        private static void SaveSky(string name, Color32 top, Color32 bottom, System.Random rng, int stars, Color32 star)
+        {
+            var sky = new Canvas(64, 256);
+            for (int y = 0; y < 256; y++) sky.Rect(0, y, 64, 1, Color32.Lerp(bottom, top, y / 255f));
+            for (int i = 0; i < stars; i++)
+            {
+                int x = rng.Next(64), y = 90 + rng.Next(166);
+                sky.Set(x, y, star);
+            }
+            Save(sky, name, new Vector2(0.5f, 0.5f), repeat: true, fullRect: true);
         }
 
         private static void SaveSilhouette(string name, int w, int h, Color32 col, System.Random rng, int baseH, float[] amps, int[] freqs)

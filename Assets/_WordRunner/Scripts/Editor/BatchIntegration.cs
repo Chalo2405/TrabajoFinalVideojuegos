@@ -45,6 +45,8 @@ namespace WordRunner.EditorTools
             UIFeedbackBuilder.AddToGameplaySceneNoPrompt();
             MenuProgressionBuilder.AddToGameplaySceneNoPrompt();
             SoundSetup.AssignAll();
+            // RF13: el Audio Mixer se crea solo si falta (así conserva su GUID entre integraciones).
+            if (AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(AudioMixerBuilder.MixerPath) == null) AudioMixerBuilder.Create();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();

@@ -35,6 +35,7 @@ namespace WordRunner.Words
         [Header("Flotación")]
         [SerializeField] private float bobAmplitude = 0.12f;
         [SerializeField] private float bobSpeed = 2.2f;
+        private float _bobTime;
 
         public WordEntry Entry { get; private set; }
         public bool IsCollected { get; private set; }
@@ -132,10 +133,14 @@ namespace WordRunner.Words
         private void Update()
         {
             if (IsCollected) return;
-            // Flotación suave alrededor de la posición base.
-            float y = Mathf.Sin(Time.time * bobSpeed + _phase) * bobAmplitude;
-            transform.position = _home + new Vector2(0f, y);
-            if (glow != null) glow.intensity = _glowBase * (1f + Mathf.Sin(Time.time * bobSpeed * 1.3f + _phase) * 0.15f);
+            // Flotación alrededor de la posición base. RF6: con más nivel de inglés las palabras
+            // flotan más rápido y además se desplazan de lado (cuesta más atraparlas).
+            float speed = WorldSpeed.Multiplier;
+            _bobTime += Time.deltaTime * speed;
+            float y = Mathf.Sin(_bobTime * bobSpeed + _phase) * bobAmplitude * Mathf.Max(1f, speed);
+            float x = Mathf.Sin(_bobTime * bobSpeed * 0.55f + _phase * 1.7f) * Mathf.Clamp01(speed - 1f) * 0.6f;
+            transform.position = _home + new Vector2(x, y);
+            if (glow != null) glow.intensity = _glowBase * (1f + Mathf.Sin(_bobTime * bobSpeed * 1.3f + _phase) * 0.15f);
             if (_rejectCooldown > 0f) _rejectCooldown -= Time.deltaTime;
         }
 
@@ -166,7 +171,7 @@ namespace WordRunner.Words
 
             // RF8: el estallido sale de una reserva de partículas, no de Instantiate.
             ParticlePool.Play(collectBurstPrefab, transform.position, WordRunnerPalette.ForPos(Entry.pos));
-            if (collectClip != null) AudioSource.PlayClipAtPoint(collectClip, transform.position, sfxVolume);
+            AudioMixerRouter.PlaySfx(collectClip, sfxVolume); // RF13: por el grupo SFX del mixer
 
             StartAnim(CollectRoutine());
         }
@@ -175,7 +180,7 @@ namespace WordRunner.Words
         {
             if (_rejectCooldown > 0f) return;
             _rejectCooldown = 0.6f;
-            if (rejectClip != null) AudioSource.PlayClipAtPoint(rejectClip, transform.position, sfxVolume * 0.6f);
+            AudioMixerRouter.PlaySfx(rejectClip, sfxVolume * 0.6f);
             StartAnim(ShakeRoutine());
         }
 

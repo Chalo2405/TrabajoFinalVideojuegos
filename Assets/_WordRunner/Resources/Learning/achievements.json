@@ -1,0 +1,73 @@
+{
+  "_comentario": "RF11 - Logros con condiciones compuestas. 'all' = todas, 'any' = alguna, 'stat' + 'min'/'max' = comparación, 'streak' = N eventos seguidos (de nivel 'stage' u oración 'sentence') que cumplan 'where'.",
+  "achievements": [
+    {
+      "id": "primer_paso", "title": "Primer paso", "icon": "1",
+      "description": "Completa tu primer nivel.",
+      "condition": { "stat": "stagesCompleted", "min": 1 }
+    },
+    {
+      "id": "trio_perfecto", "title": "Trío perfecto", "icon": "x3",
+      "description": "Completa 3 niveles seguidos sin errores y en menos de 25 s por oración.",
+      "condition": { "streak": { "scope": "stage", "count": 3, "where": { "all": [
+        { "stat": "stage.mistakes", "max": 0 },
+        { "stat": "stage.secondsPerSentence", "max": 25 }
+      ] } } }
+    },
+    {
+      "id": "francotirador", "title": "Francotirador", "icon": "x10",
+      "description": "Arma 10 oraciones seguidas bien al primer intento.",
+      "condition": { "streak": { "scope": "sentence", "count": 10, "where": { "stat": "sentence.firstTry", "min": 1 } } }
+    },
+    {
+      "id": "relampago", "title": "Relámpago", "icon": "60s",
+      "description": "Termina un nivel de A1 · Avanzado o superior en menos de 60 s y con 1 error como máximo.",
+      "condition": { "streak": { "scope": "stage", "count": 1, "where": { "all": [
+        { "stat": "stage.tier", "min": 2 },
+        { "stat": "stage.time", "max": 60 },
+        { "stat": "stage.mistakes", "max": 1 }
+      ] } } }
+    },
+    {
+      "id": "rumbo_a2", "title": "Rumbo al A2", "icon": "A2",
+      "description": "Alcanza el nivel A2 · Inicial.",
+      "condition": { "stat": "highestTier", "min": 3 }
+    },
+    {
+      "id": "cima_a2", "title": "Cima del A2", "icon": "A2+",
+      "description": "Alcanza el nivel A2 · Avanzado.",
+      "condition": { "stat": "highestTier", "min": 5 }
+    },
+    {
+      "id": "maestro_orden", "title": "Maestro del orden", "icon": "Or",
+      "description": "Orden de palabras al 80 % o más, con al menos 25 oraciones correctas.",
+      "condition": { "all": [
+        { "stat": "orderSkill", "min": 0.8 },
+        { "stat": "sentencesCorrect", "min": 25 }
+      ] }
+    },
+    {
+      "id": "coleccionista", "title": "Coleccionista", "icon": "Aa",
+      "description": "Domina 40 palabras distintas.",
+      "condition": { "stat": "wordsMastered", "min": 40 }
+    },
+    {
+      "id": "remontada", "title": "Remontada", "icon": "R",
+      "description": "Recupera un nivel justo después de haberlo perdido.",
+      "condition": { "stat": "comebacks", "min": 1 }
+    },
+    {
+      "id": "superviviente", "title": "Superviviente", "icon": "1v",
+      "description": "Completa un nivel con tu última vida.",
+      "condition": { "streak": { "scope": "stage", "count": 1, "where": { "all": [
+        { "stat": "stage.lives", "min": 1 },
+        { "stat": "stage.lives", "max": 1 }
+      ] } } }
+    },
+    {
+      "id": "maraton", "title": "Maratón", "icon": "10",
+      "description": "Completa 10 niveles.",
+      "condition": { "stat": "stagesCompleted", "min": 10 }
+    }
+  ]
+}

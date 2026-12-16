@@ -4,6 +4,7 @@
 // jugador sin emparentarlo (evita problemas de escala e interpolación).
 // ============================================================================
 using UnityEngine;
+using WordRunner.Core;
 
 namespace WordRunner.Levels
 {
@@ -41,7 +42,9 @@ namespace WordRunner.Levels
 
             Vector2 target = _towardsB ? _b : _a;
             Vector2 toTarget = target - _rb.position;
-            float step = speed * Time.fixedDeltaTime;
+            // RF6: la velocidad del nivel de inglés acelera o frena las plataformas.
+            float currentSpeed = speed * WorldSpeed.Multiplier;
+            float step = currentSpeed * Time.fixedDeltaTime;
 
             if (toTarget.magnitude <= step)
             {
@@ -52,7 +55,7 @@ namespace WordRunner.Levels
             }
             else
             {
-                _rb.linearVelocity = toTarget.normalized * speed;
+                _rb.linearVelocity = toTarget.normalized * currentSpeed;
             }
         }
 

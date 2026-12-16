@@ -48,8 +48,8 @@ namespace WordRunner.Player
         [Header("Suelo")]
         [Tooltip("Capas consideradas suelo (Ground, Platform).")]
         public LayerMask groundLayers = 1 << 6;
-        [Tooltip("Tamaño de la caja de detección de suelo.")]
-        public Vector2 groundCheckSize = new Vector2(0.7f, 0.08f);
+        [Tooltip("Caja de detección de suelo. Debe ser MÁS ESTRECHA que el cuerpo (0.62): si fuera más ancha, al pegarse a una pared la tocaría y el jugador podría escalarla saltando.")]
+        public Vector2 groundCheckSize = new Vector2(0.5f, 0.08f);
         [Tooltip("Desplazamiento de la caja respecto al pivote del jugador.")]
         public Vector2 groundCheckOffset = new Vector2(0f, -0.02f);
 

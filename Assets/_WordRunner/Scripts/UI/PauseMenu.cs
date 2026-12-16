@@ -51,9 +51,10 @@ namespace WordRunner.UI
             _main = BuildMain(screens);
             var options = OptionsPanel.Build(screens, _manager.Back);
             _optionsScreen = options;
+            _controlsScreen = ControlsScreen.Build(screens, _manager.Back); // teclado y mando PS5 (solo lectura)
         }
 
-        private MenuScreen _optionsScreen;
+        private MenuScreen _optionsScreen, _controlsScreen;
 
         private void OnEnable()
         {
@@ -164,7 +165,7 @@ namespace WordRunner.UI
             UIKit.AddText(title, "Pausa", 110f, WordRunnerPalette.Pronoun, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.titleFont);
 
             var column = UIKit.CreateRect("Buttons", root);
-            UIKit.Place(column, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(560f, 440f));
+            UIKit.Place(column, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(560f, 500f));
             var layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 16f;
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -173,12 +174,13 @@ namespace WordRunner.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            var size = new Vector2(520f, 84f);
+            var size = new Vector2(520f, 80f);
             var resume = MenuButton.Create(column, "Continuar", Resume, size);
             var restart = MenuButton.Create(column, "Reiniciar", () => { Unfreeze(); SceneTransition.Restart(); }, size);
             var options = MenuButton.Create(column, "Opciones", () => _manager.Push(_optionsScreen), size);
+            var controls = MenuButton.Create(column, "Controles", () => _manager.Push(_controlsScreen), size);
             var exit = MenuButton.Create(column, "Salir al menú", () => { Unfreeze(); SceneTransition.ToMainMenu(); }, size);
-            MenuNav.Vertical(new System.Collections.Generic.List<Selectable> { resume, restart, options, exit });
+            MenuNav.Vertical(new System.Collections.Generic.List<Selectable> { resume, restart, options, controls, exit });
             screen.firstSelected = resume;
             return screen;
         }

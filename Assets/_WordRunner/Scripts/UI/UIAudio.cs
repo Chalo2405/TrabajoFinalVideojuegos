@@ -10,6 +10,7 @@ namespace WordRunner.UI
     public static class UIAudio
     {
         private static AudioSource _source;
+        private static bool _routed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _source = null;
@@ -25,9 +26,11 @@ namespace WordRunner.UI
                 _source.playOnAwake = false;
                 _source.spatialBlend = 0f;
                 _source.ignoreListenerPause = true; // suena también con el juego en pausa
+                _routed = AudioMixerRouter.Route(_source, AudioCategory.Sfx); // RF13: grupo SFX del mixer
             }
             _source.pitch = pitch;
-            _source.PlayOneShot(clip, volume * UITheme.Current.volume * OptionsStore.SfxVolume);
+            // Con mixer el volumen de efectos lo aplica el grupo SFX; sin él, se multiplica aquí.
+            _source.PlayOneShot(clip, volume * UITheme.Current.volume * (_routed ? 1f : OptionsStore.SfxVolume));
         }
 
         public static void PlayMove() => Play(UITheme.Current.moveClip, 0.5f);

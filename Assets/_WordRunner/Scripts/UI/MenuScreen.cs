@@ -18,6 +18,8 @@ namespace WordRunner.UI
 
         /// <summary>Se ejecuta justo antes de mostrarse (p. ej. para refrescar estrellas).</summary>
         public System.Action Showing;
+        /// <summary>Si devuelve true, Esc / B lo gestiona la pantalla y el menú no vuelve atrás.</summary>
+        public System.Func<bool> ConsumeCancel;
 
         private void Awake() => Group = GetComponent<CanvasGroup>();
 

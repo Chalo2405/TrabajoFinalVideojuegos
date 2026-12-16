@@ -10,7 +10,9 @@
                 { "name": "Jump", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000102", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Submit", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000103", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "DiscardLast", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000104", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Pause", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000105", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Pause", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000105", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Listen", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000106", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "EditMode", "type": "Button", "id": "a1f0c0de-0001-4000-8000-000000000107", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1f0c0de-0001-4000-8000-000000001001", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -40,7 +42,12 @@
 
                 { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001050", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001051", "path": "<Keyboard>/p", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001052", "path": "<Gamepad>/start", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Pause", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001052", "path": "<Gamepad>/start", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
+
+                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001060", "path": "<Keyboard>/t", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Listen", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001061", "path": "<Gamepad>/leftShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Listen", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001070", "path": "<Keyboard>/tab", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "EditMode", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1f0c0de-0001-4000-8000-000000001071", "path": "<Gamepad>/rightShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "EditMode", "isComposite": false, "isPartOfComposite": false }
             ]
         },
         {

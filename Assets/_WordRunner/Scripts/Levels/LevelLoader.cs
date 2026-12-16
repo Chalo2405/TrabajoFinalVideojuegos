@@ -1,6 +1,10 @@
 // ============================================================================
-// RF2 - Carga un nivel a partir de su LevelData:
-//   - Instancia el prefab del mapa, coloca al jugador y configura la cámara.
+// RF2 - Carga y GENERA cada partida:
+//   - Cada nivel de inglés tiene su propio mapa (LevelCatalog: mapa 1 = A1 · Inicial,
+//     ... mapa 6 = A2 · Avanzado); lo instancia, coloca al jugador y la cámara.
+//   - Con la dificultad dinámica (LearningDirector) la partida no tiene oraciones
+//     fijas: el nivel de inglés decide cuántas oraciones hay, cuáles salen (SIEMPRE
+//     al azar y sin repetir) y cuántos distractores acompañan a cada una.
 //   - En cada oración objetivo instancia los WordPickup en los puntos de
 //     aparición, mezclando palabras correctas con distractores.
 //   - Devuelve palabras al mundo al descartarlas o al fallar la oración.
@@ -10,6 +14,7 @@ using System.Linq;
 using Unity.Cinemachine;
 using UnityEngine;
 using WordRunner.Core;
+using WordRunner.Learning;
 using WordRunner.Player;
 using WordRunner.Words;
 
@@ -30,6 +35,11 @@ namespace WordRunner.Levels
 
         [Header("Prefabs")]
         [SerializeField] private WordPickup wordPickupPrefab;
+
+        [Header("Dificultad dinámica")]
+        [Tooltip("Activado: partidas generadas según el nivel de inglés. Desactivado: las oraciones fijas del LevelData.")]
+        [SerializeField] private bool useDynamicDifficulty = true;
+        [SerializeField] private LearningDirector learningDirector;
 
         [Header("Aleatoriedad")]
         [Tooltip("0 = aleatorio en cada partida; otro valor = misma distribución siempre (útil para probar).")]
@@ -54,6 +64,7 @@ namespace WordRunner.Levels
             GameEvents.TargetSentenceChanged += OnTargetSentenceChanged;
             GameEvents.WordDiscarded += OnWordDiscarded;
             GameEvents.SentenceAnalyzed += OnSentenceAnalyzed;
+            GameEvents.LevelFailed += OnLevelFailed;
         }
 
         private void OnDisable()
@@ -61,36 +72,69 @@ namespace WordRunner.Levels
             GameEvents.TargetSentenceChanged -= OnTargetSentenceChanged;
             GameEvents.WordDiscarded -= OnWordDiscarded;
             GameEvents.SentenceAnalyzed -= OnSentenceAnalyzed;
+            GameEvents.LevelFailed -= OnLevelFailed;
         }
+
+        /// <summary>Sin vidas: las palabras desaparecen del mundo.</summary>
+        private void OnLevelFailed(LevelResult _) => ClearWave(animated: true);
+
+        /// <summary>Director de aprendizaje de la partida (null si se juega con oraciones fijas).</summary>
+        public LearningDirector Learning => useDynamicDifficulty ? learningDirector : null;
 
         private void Start()
         {
-            _rng = randomSeed == 0 ? new System.Random() : new System.Random(randomSeed);
-            CurrentLevel = ResolveLevel();
+            int seed = SceneFlow.StageSeed != 0 ? SceneFlow.StageSeed : randomSeed;
+            _rng = seed == 0 ? new System.Random() : new System.Random(seed);
+
+            if (useDynamicDifficulty)
+            {
+                if (learningDirector == null) learningDirector = GetComponent<LearningDirector>();
+                if (learningDirector == null) learningDirector = gameObject.AddComponent<LearningDirector>();
+                learningDirector.BeginStage(SceneFlow.RequestedTier, seed);
+            }
+
+            CurrentLevel = ResolveMap();
             if (CurrentLevel == null)
             {
                 Debug.LogError("[LevelLoader] No hay LevelData que cargar (asigna 'Default Level' o el LevelCatalog).");
                 return;
             }
             BuildLevel(CurrentLevel);
-            if (gameManager != null) gameManager.StartLevel(CurrentLevel, CurrentMap);
+            if (gameManager == null) return;
+
+            if (useDynamicDifficulty)
+            {
+                var tier = learningDirector.CurrentTier;
+                int count = Mathf.Max(1, tier.sentencesPerStage);
+                SceneFlow.NotifyLevelStarted(learningDirector.StageStartTier);
+                gameManager.StartStage(CurrentLevel, CurrentMap, learningDirector, count,
+                                       tier.parSecondsPerSentence * count, $"tier_{learningDirector.StageStartTier}",
+                                       learningDirector.StageLives);
+            }
+            else
+            {
+                var catalog = LevelCatalog.Instance;
+                SceneFlow.NotifyLevelStarted(catalog != null ? Mathf.Max(0, catalog.IndexOf(CurrentLevel)) : 0);
+                gameManager.StartLevel(CurrentLevel, CurrentMap);
+            }
         }
 
-        /// <summary>Nivel elegido en SceneFlow o, si no hay, el nivel por defecto.</summary>
-        private LevelData ResolveLevel()
+        /// <summary>
+        /// Mapa de la partida: con dificultad dinámica, el del nivel de inglés actual
+        /// (cada nivel tiene un diseño distinto); si no, el nivel por defecto.
+        /// </summary>
+        private LevelData ResolveMap()
         {
             var catalog = LevelCatalog.Instance;
-            if (SceneFlow.CurrentLevelIndex >= 0 && catalog != null)
-            {
-                var chosen = catalog.Get(SceneFlow.CurrentLevelIndex);
-                if (chosen != null) return chosen;
-            }
-            if (catalog != null && defaultLevel != null)
-            {
-                int idx = catalog.IndexOf(defaultLevel);
-                if (idx >= 0) SceneFlow.NotifyLevelStarted(idx);
-            }
-            return defaultLevel != null ? defaultLevel : catalog != null ? catalog.Get(0) : null;
+            if (catalog == null || catalog.Count == 0) return defaultLevel;
+            if (SceneFlow.ForcedMapIndex >= 0) return catalog.Get(SceneFlow.ForcedMapIndex) ?? defaultLevel;
+            if (!useDynamicDifficulty) return defaultLevel != null ? defaultLevel : catalog.Get(0);
+
+            int index = Mathf.Clamp(learningDirector.StageStartTier, 0, catalog.Count - 1);
+            var level = catalog.Get(index);
+            if (level == null || level.tilemapPrefab == null) level = defaultLevel != null ? defaultLevel : catalog.Get(0);
+            if (learningDirector.Profile != null) learningDirector.Profile.Data.lastMapIndex = index;
+            return level;
         }
 
         private void BuildLevel(LevelData level)
@@ -150,7 +194,9 @@ namespace WordRunner.Levels
 
             var catalog = WordCatalog.Default;
             var words = catalog.ResolveWords(sentence.wordIds);
-            words.AddRange(PickDistractors(sentence, CurrentLevel.distractorCount, catalog));
+            // RF6: el número de distractores depende del nivel de inglés actual.
+            words.AddRange(Learning != null ? Learning.PickDistractors(sentence)
+                                            : PickDistractors(sentence, CurrentLevel.distractorCount, catalog));
             Shuffle(words);
 
             var points = CurrentLevel.spawnPoints != null ? CurrentLevel.spawnPoints.ToList() : new List<Vector2>();

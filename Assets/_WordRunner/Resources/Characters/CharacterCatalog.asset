@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dccbb64b6f0719640bac19a14b2f2bc8, type: 3}
+  m_Name: CharacterCatalog
+  m_EditorClassIdentifier: WordRunner.Runtime::WordRunner.Characters.CharacterCatalog
+  characters:
+  - id: blob
+    nameEs: Malvavisco
+    description: "El corredor original: suave, r\xE1pido y valiente."
+    requiredLevel: 1
+    price: 0
+    accent: {r: 0.78431374, g: 0.7137255, b: 1, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 7d0f9c3f9b19f7d4889b15d018ed7a42, type: 3}
+    - {fileID: 21300000, guid: 1880c3043fc114541925ccb04a23abcf, type: 3}
+    - {fileID: 21300000, guid: e446c215e2d1d6545b72c29bab8ba0e5, type: 3}
+    - {fileID: 21300000, guid: 81304dc0e47dbed44aa484c9c9f99de4, type: 3}
+    - {fileID: 21300000, guid: e27b59351d006d749acb7cb21d7b25a1, type: 3}
+    - {fileID: 21300000, guid: 48e42b8ca13b6c842a0e83d538117a68, type: 3}
+    - {fileID: 21300000, guid: d43de055f548cd4448697eaae82d2a83, type: 3}
+    - {fileID: 21300000, guid: 54be0c9cafce87e49a78803e5fb89aa3, type: 3}
+  - id: frog
+    nameEs: Rana Saltarina
+    description: Salta de palabra en palabra sin mojarse.
+    requiredLevel: 2
+    price: 60
+    accent: {r: 0.5019608, g: 0.92941177, b: 0.6, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 25f5112ab3b42b94e9bb79fb7b8a53f0, type: 3}
+    - {fileID: 21300000, guid: 6152a0d1196493c448c04a075ff950dd, type: 3}
+    - {fileID: 21300000, guid: 3c7bb8eb8e2fb4e46b308e4c94c4445f, type: 3}
+    - {fileID: 21300000, guid: a44caa50dc2f91849adf9c1e0b02d28e, type: 3}
+    - {fileID: 21300000, guid: 9bdb7a104b938964d9212cfd36205f79, type: 3}
+    - {fileID: 21300000, guid: 470d883c4e4195445a6b8c2c01805faf, type: 3}
+    - {fileID: 21300000, guid: 594c0a6d17bdb3146a1ffe799c3806b8, type: 3}
+    - {fileID: 21300000, guid: e4de40fdeabc7474485c7487fb12d1f3, type: 3}
+  - id: cat
+    nameEs: Michi
+    description: 'Un gatito naranja curioso: ninguna palabra se le escapa.'
+    requiredLevel: 3
+    price: 120
+    accent: {r: 0.95686275, g: 0.6392157, b: 0.2509804, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 01a0e03570e5d534388f7c2dbf7c9030, type: 3}
+    - {fileID: 21300000, guid: 246de3a22262de74089c1e42727505f3, type: 3}
+    - {fileID: 21300000, guid: d0ab65042a673c24f83b0013104a0777, type: 3}
+    - {fileID: 21300000, guid: 6ef5360552ef5144b8d43481bd7d497b, type: 3}
+    - {fileID: 21300000, guid: 9e3f6e55eb20cbc428a209868566929e, type: 3}
+    - {fileID: 21300000, guid: 556c6d0c8a9cc914fbc2aac665d1d16c, type: 3}
+    - {fileID: 21300000, guid: 5e3fd1a71ab90b94e97afe90d0c0df8c, type: 3}
+    - {fileID: 21300000, guid: 5f12e912d60549642aadd62e4c93d34d, type: 3}
+  - id: penguin
+    nameEs: "Ping\xFCi"
+    description: "Elegante y tranquilo, nunca resbala con la gram\xE1tica."
+    requiredLevel: 4
+    price: 200
+    accent: {r: 0.29803923, g: 0.7882353, b: 0.9411765, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 3242692f65b1d0b469b0b8f33b8e6abc, type: 3}
+    - {fileID: 21300000, guid: 86cf90cb8a7727a4295c4e55ebe09094, type: 3}
+    - {fileID: 21300000, guid: b0cf751063ba88b4fb7b9cc1a0dacb92, type: 3}
+    - {fileID: 21300000, guid: 943dada1a58ace24f849fc7a2d3db9d5, type: 3}
+    - {fileID: 21300000, guid: 5529ba8b578375f4b91facbcbb183548, type: 3}
+    - {fileID: 21300000, guid: 00d4560f53fcb00458f2144d51ef383f, type: 3}
+    - {fileID: 21300000, guid: d7e9c60c975c07c4d8730f1ce7030594, type: 3}
+    - {fileID: 21300000, guid: 494732dade15787448c1b72a78556149, type: 3}
+  - id: bunny
+    nameEs: Conejita Lila
+    description: "Orejas largas para escuchar cada palabra en ingl\xE9s."
+    requiredLevel: 5
+    price: 300
+    accent: {r: 0.78431374, g: 0.7137255, b: 1, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 9616b2aa2f0c96a46ac7e274d1705a6f, type: 3}
+    - {fileID: 21300000, guid: 9eaa10b8eda5f7b448646bd5f191d9ab, type: 3}
+    - {fileID: 21300000, guid: c34085bdfe64b8341a6c475915b1c0c8, type: 3}
+    - {fileID: 21300000, guid: 372cc2b176435b9448da497e3050570c, type: 3}
+    - {fileID: 21300000, guid: 01499adb6196d874c9859b33a7d5a6cd, type: 3}
+    - {fileID: 21300000, guid: b2f5297c85086d34f911c9a808e44fbe, type: 3}
+    - {fileID: 21300000, guid: af13c8c5114cb22409adccd1ec8e943f, type: 3}
+    - {fileID: 21300000, guid: c0d931aaf12d4584387bd8b9a909b5ca, type: 3}
+  - id: robot
+    nameEs: Robi
+    description: Un robot que procesa oraciones a toda velocidad.
+    requiredLevel: 6
+    price: 450
+    accent: {r: 0.36862746, g: 0.91764706, b: 0.83137256, a: 1}
+    frames:
+    - {fileID: 21300000, guid: 5c6da526e5739c344aadf864a985a8cd, type: 3}
+    - {fileID: 21300000, guid: 7cc2675288d308441963838b4e7fccd8, type: 3}
+    - {fileID: 21300000, guid: 4eafbcfa7d2ab744dacb5e67f8407122, type: 3}
+    - {fileID: 21300000, guid: 271d7935eaca4244b84d9bb99dabd4e1, type: 3}
+    - {fileID: 21300000, guid: 73ed1cd1dc51e2949b12fe7047e656ae, type: 3}
+    - {fileID: 21300000, guid: 177b79957879101439503e0b162ae3c0, type: 3}
+    - {fileID: 21300000, guid: 7ef5ae08e5d0ac14c98a65badba83a09, type: 3}
+    - {fileID: 21300000, guid: 07bf5e363cb39164d8e26e918390914c, type: 3}

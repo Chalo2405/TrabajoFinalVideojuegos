@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: Level_01
   m_EditorClassIdentifier: WordRunner.Runtime::WordRunner.Levels.LevelData
   id: level_01
-  displayName: "Nivel 1 \xB7 Bosque nocturno"
+  displayName: "Nivel 1 \xB7 Pradera del atardecer"
   cefrLevel: 0
   sentenceIds:
   - s_001
   - s_002
   - s_003
   spawnPoints:
-  - {x: 4, y: 4.1}
-  - {x: 11.5, y: 4.1}
+  - {x: 5, y: 4.1}
+  - {x: 10, y: 4.1}
   - {x: 7, y: 7.1}
-  - {x: 10, y: 10.1}
-  - {x: 19.5, y: 4.1}
-  - {x: 24, y: 7.1}
-  - {x: 27, y: 4.1}
-  - {x: 33, y: 9.1}
-  - {x: 35.5, y: 6.1}
-  - {x: 46.5, y: 4.1}
-  - {x: 51, y: 4.1}
-  - {x: 55, y: 8.1}
-  - {x: 58.5, y: 5.1}
+  - {x: 16, y: 5.1}
+  - {x: 18.5, y: 8.1}
+  - {x: 24, y: 4.1}
+  - {x: 27.5, y: 8.1}
+  - {x: 33, y: 5.1}
+  - {x: 38, y: 6.1}
+  - {x: 40.5, y: 9.1}
+  - {x: 46, y: 4.1}
+  - {x: 49.5, y: 7.1}
+  - {x: 53, y: 4.1}
   distractorCount: 2
   tilemapPrefab: {fileID: 1708941380920362218, guid: e7b09dbe011cec04497b17698a376d7c, type: 3}
   music: {fileID: 8300000, guid: ce8a9e20d2db0d44aa0c810552cd66e9, type: 3}

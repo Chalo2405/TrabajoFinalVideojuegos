@@ -40,5 +40,8 @@ namespace WordRunner.Core
         public int sentencesCorrect, sentencesTotal, mistakes;
         public float timeSeconds;
         public int stars;
+        /// <summary>Vidas que quedaban al terminar (0 = nivel perdido).</summary>
+        public int livesLeft;
+        public bool failed;
     }
 }

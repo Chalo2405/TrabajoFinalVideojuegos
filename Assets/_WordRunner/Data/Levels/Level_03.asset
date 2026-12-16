@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53a9ddd6c2b57b94eb83d7f455e881bc, type: 3}
+  m_Name: Level_03
+  m_EditorClassIdentifier: WordRunner.Runtime::WordRunner.Levels.LevelData
+  id: level_03
+  displayName: "Nivel 3 \xB7 Acantilado de las estrellas"
+  cefrLevel: 0
+  sentenceIds:
+  - s_007
+  - s_008
+  - s_009
+  spawnPoints:
+  - {x: 6, y: 4.1}
+  - {x: 13.5, y: 6.1}
+  - {x: 16.5, y: 8.1}
+  - {x: 19.5, y: 10.1}
+  - {x: 23.5, y: 13.1}
+  - {x: 18.5, y: 16.1}
+  - {x: 23.5, y: 19.1}
+  - {x: 29.5, y: 21.1}
+  - {x: 34.5, y: 18.1}
+  - {x: 38.5, y: 15.1}
+  - {x: 26, y: 4.1}
+  - {x: 33, y: 4.1}
+  - {x: 44.5, y: 9.1}
+  - {x: 51.5, y: 9.1}
+  distractorCount: 2
+  tilemapPrefab: {fileID: 2418034903916264822, guid: bbe04e90b2585da4fbfb50f67afd13f8, type: 3}
+  music: {fileID: 8300000, guid: ce8a9e20d2db0d44aa0c810552cd66e9, type: 3}
+  musicVolume: 0.35
+  parTimeSeconds: 150
+  maxMistakesFor3Stars: 0
+  maxMistakesFor2Stars: 2

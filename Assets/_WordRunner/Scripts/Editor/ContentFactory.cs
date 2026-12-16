@@ -239,7 +239,7 @@ namespace WordRunner.EditorTools
         // =====================================================================
         public sealed class PrefabSet
         {
-            public GameObject player, wordPickup, collectBurst, spikes, killZone, movingPlatform, checkpoint, exitDoor;
+            public GameObject player, wordPickup, collectBurst, spikes, killZone, movingPlatform, checkpoint, exitDoor, spring;
         }
 
         public static PrefabSet CreatePrefabs(PlayerMovementConfig cfg, PhysicsMaterial2D noFriction, Material particleMat, AnimatorController animator)
@@ -253,6 +253,7 @@ namespace WordRunner.EditorTools
             set.movingPlatform = CreateMovingPlatform();
             set.checkpoint = CreateCheckpoint(particleMat);
             set.exitDoor = CreateExitDoor(particleMat);
+            set.spring = CreateSpring();
             return set;
         }
 
@@ -365,6 +366,21 @@ namespace WordRunner.EditorTools
             return BuilderUtil.SavePrefab(root, $"{BuilderUtil.Prefabs}/Obstacles/Spikes.prefab");
         }
 
+        private static GameObject CreateSpring()
+        {
+            var root = new GameObject("Spring") { layer = BuilderUtil.HazardLayer };
+            var visual = BuilderUtil.Child(root, "Visual");
+            AddSprite(visual, "spring", OrderProps);
+            var col = root.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(0.9f, 0.35f);
+            col.offset = new Vector2(0f, 0.6f);
+            var spring = root.AddComponent<Spring>();
+            BuilderUtil.SetField(spring, "visual", visual.transform);
+            BuilderUtil.SetField(spring, "bounceClip", BuilderUtil.Clip("sfx_jump"));
+            return BuilderUtil.SavePrefab(root, $"{BuilderUtil.Prefabs}/Obstacles/Spring.prefab");
+        }
+
         private static GameObject CreateKillZone()
         {
             var root = new GameObject("KillZone") { layer = BuilderUtil.HazardLayer };
@@ -457,6 +473,23 @@ namespace WordRunner.EditorTools
             public List<(string sprite, Vector2 pos)> deco = new();
             public Vector2 playerStart, door;
             public Vector2[] spawnPoints;
+            // Añadidos para los 6 mapas de la entrega final:
+            public List<(int x, int y, int w, int h)> blocks = new(); // bloques sólidos: islas, techos, pilares
+            public List<Vector2> springs = new();                     // trampolines (posición de la base)
+            public MapTheme theme = new();
+        }
+
+        /// <summary>Colores de cada mapa: cielo y capas del fondo, tiles, luz global y faroles.</summary>
+        public sealed class MapTheme
+        {
+            public Color sky = Color.white, mountains = Color.white, hills = Color.white, trees = Color.white;
+            /// <summary>Cielo propio del mapa. Con siluetas "neutras" (blancas) los colores de arriba son los colores finales.</summary>
+            public string skySprite = "bg_sky";
+            public bool neutralLayers;
+            public Color tiles = Color.white, platforms = Color.white;
+            public Color light = new Color(0.55f, 0.6f, 1f);
+            public float lightIntensity = 0.38f;
+            public Color lamp = new Color(1f, 0.72f, 0.42f);
         }
 
         public static GameObject CreateMapPrefab(MapSpec spec, PrefabSet prefabs, RuleTile groundTile, Tile platformTile, LevelData previewLevel)
@@ -483,6 +516,11 @@ namespace WordRunner.EditorTools
                 for (int x = x0; x < x1; x++)
                     for (int y = -4; y < h; y++)
                         ground.SetTile(new Vector3Int(x, y, 0), groundTile);
+            foreach (var (bx, by, bw, bh) in spec.blocks)
+                for (int x = bx; x < bx + bw; x++)
+                    for (int y = by; y < by + bh; y++)
+                        ground.SetTile(new Vector3Int(x, y, 0), groundTile);
+            ground.color = spec.theme.tiles;
 
             var platGo = BuilderUtil.Child(gridGo, "Platforms");
             platGo.layer = BuilderUtil.GroundLayer;
@@ -496,6 +534,7 @@ namespace WordRunner.EditorTools
             foreach (var (x, y, len) in spec.platforms)
                 for (int i = 0; i < len; i++)
                     plat.SetTile(new Vector3Int(x + i, y, 0), platformTile);
+            plat.color = spec.theme.platforms;
 
             // --- Fondo parallax de 3 capas + cielo ---
             var bg = BuilderUtil.Child(root, "Background");
@@ -503,24 +542,26 @@ namespace WordRunner.EditorTools
             float bgWidth = spec.width + 80f;
             // Cámara de referencia: donde arranca la cámara (sobre el jugador).
             Vector2 refCam = spec.playerStart + new Vector2(0f, 1.5f);
-            Parallax(bg, "Sky", "bg_sky", OrderSky, new Vector3(refCam.x, refCam.y + 1f, 0f), new Vector2(60f, 16f), 1f, 1f, refCam);
-            Parallax(bg, "Mountains", "bg_mountains", OrderMountains, new Vector3(refCam.x, -0.5f, 0f), new Vector2(bgWidth, 4.5f), 0.85f, 0.9f, refCam);
-            Parallax(bg, "Hills", "bg_hills", OrderHills, new Vector3(refCam.x, -1f, 0f), new Vector2(bgWidth, 3.5f), 0.65f, 0.8f, refCam);
-            Parallax(bg, "Trees", "bg_trees", OrderTrees, new Vector3(refCam.x, -1.5f, 0f), new Vector2(bgWidth, 3.5f), 0.4f, 0.6f, refCam);
+            var th = spec.theme;
+            string sfx = th.neutralLayers ? "_n" : "";
+            Parallax(bg, "Sky", th.skySprite, OrderSky, new Vector3(refCam.x, refCam.y + 1f, 0f), new Vector2(60f, 16f), 1f, 1f, refCam).color = th.sky;
+            Parallax(bg, "Mountains", "bg_mountains" + sfx, OrderMountains, new Vector3(refCam.x, -0.5f, 0f), new Vector2(bgWidth, 4.5f), 0.85f, 0.9f, refCam).color = th.mountains;
+            Parallax(bg, "Hills", "bg_hills" + sfx, OrderHills, new Vector3(refCam.x, -1f, 0f), new Vector2(bgWidth, 3.5f), 0.65f, 0.8f, refCam).color = th.hills;
+            Parallax(bg, "Trees", "bg_trees" + sfx, OrderTrees, new Vector3(refCam.x, -1.5f, 0f), new Vector2(bgWidth, 3.5f), 0.4f, 0.6f, refCam).color = th.trees;
 
             // --- Luces 2D ---
             var lights = BuilderUtil.Child(root, "Lights");
             var globalGo = BuilderUtil.Child(lights, "GlobalLight");
             var global = globalGo.AddComponent<Light2D>();
             global.lightType = Light2D.LightType.Global;
-            global.color = new Color(0.55f, 0.6f, 1f);
-            global.intensity = 0.38f;
+            global.color = th.light;
+            global.intensity = th.lightIntensity;
             foreach (var lp in spec.lamps)
             {
                 var lampGo = BuilderUtil.Child(lights, "Lamp", lp);
                 AddSprite(lampGo, "deco_lamp", OrderDecoBack);
                 var lightGo = BuilderUtil.Child(lampGo, "Light", new Vector3(0f, 1.3f, 0f));
-                AddPointLight(lightGo, new Color(1f, 0.72f, 0.42f), 5f, 1.6f, halo: 0.12f);
+                AddPointLight(lightGo, th.lamp, 5f, 1.6f, halo: 0.12f);
             }
 
             // --- Decoración ---
@@ -534,6 +575,7 @@ namespace WordRunner.EditorTools
                 Place(prefabs.spikes, hazards, new Vector2(x + 0.5f, y + 0.5f));
             var kill = Place(prefabs.killZone, hazards, new Vector2(centerX, -7f));
             kill.GetComponent<BoxCollider2D>().size = new Vector2(spec.width + 60f, 2f);
+            foreach (var sp in spec.springs) Place(prefabs.spring, hazards, sp);
             foreach (var (pos, travel, speed) in spec.movers)
             {
                 var mover = Place(prefabs.movingPlatform, hazards, pos);
@@ -568,7 +610,7 @@ namespace WordRunner.EditorTools
             return BuilderUtil.SavePrefab(root, $"{BuilderUtil.Prefabs}/Levels/{spec.name}.prefab");
         }
 
-        private static void Parallax(GameObject parent, string name, string sprite, int order, Vector3 pos, Vector2 size,
+        private static SpriteRenderer Parallax(GameObject parent, string name, string sprite, int order, Vector3 pos, Vector2 size,
                                      float fx, float fy, Vector2 refCam)
         {
             var go = BuilderUtil.Child(parent, name, pos);
@@ -577,6 +619,7 @@ namespace WordRunner.EditorTools
             sr.tileMode = SpriteTileMode.Continuous;
             sr.size = size;
             go.AddComponent<ParallaxLayer>().Configure(fx, fy, refCam);
+            return sr;
         }
 
         private static GameObject Place(GameObject prefab, GameObject parent, Vector2 pos)

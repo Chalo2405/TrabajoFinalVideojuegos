@@ -189,6 +189,9 @@ namespace WordRunner.UI
             ShowMessage($"<color={UIKit.Hex(WordRunnerPalette.Correct)}>Great job!</color>", 46f, 2.2f);
 
             yield return new WaitForSecondsRealtime(correctHoldSeconds);
+            // RF10: los chips siguen en pantalla mientras la voz lee la oración (se resaltan al sonar).
+            float waited = 0f;
+            while (WordRunner.Speech.TtsSpeaker.IsSpeaking && waited < 5f) { waited += Time.unscaledDeltaTime; yield return null; }
             if (hud != null) hud.ReleaseResult(0.3f);
             _effects = null;
         }

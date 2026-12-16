@@ -41,6 +41,10 @@ namespace WordRunner.Core
         public static InputAction Submit      => Asset?.FindAction("Player/Submit", true);
         public static InputAction DiscardLast => Asset?.FindAction("Player/DiscardLast", true);
         public static InputAction Pause       => Asset?.FindAction("Player/Pause", true);
+        /// <summary>RF10: escuchar la oración objetivo (T / L1).</summary>
+        public static InputAction Listen      => Asset?.FindAction("Player/Listen", false);
+        /// <summary>Modo editor de la oración (Tab / R1).</summary>
+        public static InputAction EditMode    => Asset?.FindAction("Player/EditMode", false);
 
         /// <summary>Habilita/deshabilita el mapa de juego (p. ej. en menús).</summary>
         public static void SetGameplayEnabled(bool enabled)

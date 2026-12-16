@@ -23,11 +23,16 @@ namespace WordRunner.Tests
         private static InputSettings.EditorInputBehaviorInPlayMode _oldEditorBehavior;
 
         // ---------------- perfil aislado ----------------
+        private static string _slotsDir;
+
         public static void BeginIsolatedProfile()
         {
             _prefix = "wr.test." + System.Guid.NewGuid().ToString("N") + ".";
             OptionsStore.KeyPrefix = _prefix;
             ProgressStore.Current = new PlayerPrefsProgressStore(_prefix);
+            // Las partidas (3 ranuras) de las pruebas van a una carpeta temporal: nunca las reales.
+            _slotsDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "wr_slots_" + System.Guid.NewGuid().ToString("N"));
+            SaveSlots.DirectoryOverride = _slotsDir;
             _oldBackground = InputSystem.settings.backgroundBehavior;
             // En batch (y sin la ventana Game enfocada) el Editor descartaría la entrada de teclado.
             _oldEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
@@ -39,6 +44,9 @@ namespace WordRunner.Tests
         {
             (ProgressStore.Current as PlayerPrefsProgressStore)?.DeleteProfile(levelIds);
             OptionsStore.DeleteProfile();
+            PlayerPrefs.DeleteKey(_prefix + "wr.saveSlot");
+            SaveSlots.DirectoryOverride = null;
+            try { if (System.IO.Directory.Exists(_slotsDir)) System.IO.Directory.Delete(_slotsDir, true); } catch { }
             OptionsStore.KeyPrefix = "";
             ProgressStore.Current = null;
             InputSystem.settings.backgroundBehavior = _oldBackground;

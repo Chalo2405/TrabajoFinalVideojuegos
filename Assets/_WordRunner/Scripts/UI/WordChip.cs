@@ -191,6 +191,48 @@ namespace WordRunner.UI
             _pulse = StartCoroutine(PulseGlow(good, 0.55f, 0.95f, 5f));
         }
 
+        /// <summary>RF10: la palabra está sonando (TTS): crece un momento y el texto se ilumina.</summary>
+        public Coroutine PlaySpoken(float duration = 0.38f)
+        {
+            if (!isActiveAndEnabled) return null;
+            return StartCoroutine(SpokenRoutine(duration));
+        }
+
+        private IEnumerator SpokenRoutine(float duration)
+        {
+            Color baseText = IsGhost ? _baseColor : UIKit.ChipText;
+            Color lit = WordRunnerPalette.Warning;
+            yield return Tween.Run(duration, Ease.Linear, k =>
+            {
+                float bump = Mathf.Sin(k * Mathf.PI);
+                _body.localScale = Vector3.one * (1f + 0.2f * bump);
+                _label.color = Color.Lerp(baseText, lit, bump);
+            }, unscaled: true);
+            _body.localScale = Vector3.one;
+            _label.color = baseText;
+        }
+
+        /// <summary>
+        /// Modo editor: la palabra seleccionada brilla en amarillo y crece; agarrada, además se
+        /// levanta y brilla en turquesa (se mueve con A / D).
+        /// </summary>
+        public void SetEditState(bool selected, bool grabbed)
+        {
+            EditSelected = selected;
+            EditGrabbed = selected && grabbed;
+            if (_pulse != null) { StopCoroutine(_pulse); _pulse = null; }
+            Color c = EditGrabbed ? WordRunnerPalette.Correct : WordRunnerPalette.Warning;
+            _glow.color = selected ? new Color(c.r, c.g, c.b, 0.95f) : new Color(_baseColor.r, _baseColor.g, _baseColor.b, 0f);
+            _body.localScale = Vector3.one * (selected ? 1.1f : 1f);
+            _body.anchoredPosition = new Vector2(0f, EditGrabbed ? 22f : 0f);
+            _group.alpha = selected || !EditAny ? 1f : 0.75f;
+        }
+
+        public bool EditSelected { get; private set; }
+        public bool EditGrabbed { get; private set; }
+        /// <summary>Hay un modo editor activo (las no seleccionadas se atenúan un poco).</summary>
+        public static bool EditAny { get; set; }
+
         /// <summary>Error de orden: tiembla y se tiñe de rojo.</summary>
         public Coroutine PlayWrongOrder(float duration = 0.95f, float magnitude = 12f)
         {

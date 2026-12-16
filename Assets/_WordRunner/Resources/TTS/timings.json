@@ -1,0 +1,1333 @@
+{
+    "voice":  "Microsoft Zira Desktop",
+    "words":  {
+                  "w_i":  1.165,
+                  "w_you":  1.265,
+                  "w_he":  1.25,
+                  "w_she":  1.32,
+                  "w_it":  1.3,
+                  "w_we":  1.265,
+                  "w_they":  1.22,
+                  "w_am":  1.345,
+                  "w_is":  1.385,
+                  "w_are":  1.295,
+                  "w_a":  1.165,
+                  "w_an":  1.345,
+                  "w_the":  1.22,
+                  "w_my":  1.265,
+                  "w_your":  1.395,
+                  "w_his":  1.49,
+                  "w_her":  1.4,
+                  "w_our":  1.295,
+                  "w_their":  1.345,
+                  "w_cat":  1.395,
+                  "w_dog":  1.405,
+                  "w_birds":  1.58,
+                  "w_baby":  1.415,
+                  "w_apple":  1.39,
+                  "w_milk":  1.395,
+                  "w_water":  1.43,
+                  "w_bread":  1.41,
+                  "w_table":  1.465,
+                  "w_bed":  1.34,
+                  "w_house":  1.49,
+                  "w_book":  1.405,
+                  "w_school":  1.57,
+                  "w_teacher":  1.555,
+                  "w_student":  1.685,
+                  "w_sister":  1.695,
+                  "w_park":  1.425,
+                  "w_river":  1.405,
+                  "w_football":  1.595,
+                  "w_car":  1.39,
+                  "w_boy":  1.255,
+                  "w_girl":  1.425,
+                  "w_man":  1.45,
+                  "w_woman":  1.575,
+                  "w_friend":  1.61,
+                  "w_friends":  1.8,
+                  "w_doctor":  1.47,
+                  "w_mother":  1.405,
+                  "w_father":  1.545,
+                  "w_brother":  1.455,
+                  "w_grandmother":  1.685,
+                  "w_egg":  1.31,
+                  "w_banana":  1.45,
+                  "w_orange":  1.665,
+                  "w_cheese":  1.545,
+                  "w_soup":  1.535,
+                  "w_pizza":  1.575,
+                  "w_cake":  1.41,
+                  "w_tea":  1.265,
+                  "w_breakfast":  1.905,
+                  "w_dinner":  1.36,
+                  "w_lunch":  1.555,
+                  "w_chicken":  1.65,
+                  "w_bird":  1.365,
+                  "w_horse":  1.62,
+                  "w_rabbit":  1.51,
+                  "w_cow":  1.265,
+                  "w_fish":  1.545,
+                  "w_kitchen":  1.675,
+                  "w_room":  1.45,
+                  "w_door":  1.385,
+                  "w_window":  1.42,
+                  "w_chair":  1.45,
+                  "w_garden":  1.595,
+                  "w_sofa":  1.59,
+                  "w_pen":  1.435,
+                  "w_pencil":  1.55,
+                  "w_desk":  1.59,
+                  "w_classroom":  1.86,
+                  "w_bag":  1.405,
+                  "w_students":  1.84,
+                  "w_city":  1.435,
+                  "w_shop":  1.47,
+                  "w_library":  1.635,
+                  "w_beach":  1.475,
+                  "w_hospital":  1.685,
+                  "w_market":  1.59,
+                  "w_rain":  1.445,
+                  "w_sun":  1.5,
+                  "w_wind":  1.465,
+                  "w_sky":  1.475,
+                  "w_day":  1.255,
+                  "w_snow":  1.475,
+                  "w_grass":  1.54,
+                  "w_morning":  1.63,
+                  "w_night":  1.405,
+                  "w_shower":  1.495,
+                  "w_clock":  1.505,
+                  "w_hair":  1.4,
+                  "w_teeth":  1.485,
+                  "w_eat":  1.295,
+                  "w_eats":  1.475,
+                  "w_drink":  1.555,
+                  "w_drinks":  1.72,
+                  "w_run":  1.445,
+                  "w_runs":  1.62,
+                  "w_fly":  1.41,
+                  "w_go":  1.255,
+                  "w_goes":  1.475,
+                  "w_play":  1.355,
+                  "w_plays":  1.575,
+                  "w_read":  1.35,
+                  "w_reads":  1.565,
+                  "w_sleeps":  1.73,
+                  "w_swims":  1.83,
+                  "w_walk":  1.415,
+                  "w_walks":  1.575,
+                  "w_sleep":  1.56,
+                  "w_have":  1.49,
+                  "w_has":  1.49,
+                  "w_wash":  1.485,
+                  "w_washes":  1.735,
+                  "w_brush":  1.545,
+                  "w_brushes":  1.74,
+                  "w_work":  1.375,
+                  "w_works":  1.545,
+                  "w_swim":  1.655,
+                  "w_sing":  1.5,
+                  "w_sings":  1.675,
+                  "w_dance":  1.54,
+                  "w_dances":  1.75,
+                  "w_cook":  1.41,
+                  "w_cooks":  1.575,
+                  "w_like":  1.41,
+                  "w_likes":  1.575,
+                  "w_open":  1.545,
+                  "w_opens":  1.72,
+                  "w_sit":  1.45,
+                  "w_sits":  1.64,
+                  "w_live":  1.485,
+                  "w_lives":  1.705,
+                  "w_study":  1.495,
+                  "w_studies":  1.715,
+                  "w_flies":  1.63,
+                  "w_rains":  1.62,
+                  "w_snows":  1.695,
+                  "w_happy":  1.435,
+                  "w_sad":  1.405,
+                  "w_tired":  1.435,
+                  "w_big":  1.405,
+                  "w_small":  1.58,
+                  "w_red":  1.35,
+                  "w_blue":  1.325,
+                  "w_cold":  1.4,
+                  "w_hot":  1.4,
+                  "w_new":  1.255,
+                  "w_good":  1.34,
+                  "w_hungry":  1.525,
+                  "w_tall":  1.395,
+                  "w_short":  1.535,
+                  "w_old":  1.34,
+                  "w_nice":  1.475,
+                  "w_beautiful":  1.605,
+                  "w_sunny":  1.445,
+                  "w_warm":  1.45,
+                  "w_green":  1.5,
+                  "w_yellow":  1.455,
+                  "w_black":  1.475,
+                  "w_white":  1.415,
+                  "w_on":  1.345,
+                  "w_in":  1.345,
+                  "w_under":  1.385,
+                  "w_to":  1.29,
+                  "w_at":  1.295,
+                  "w_from":  1.595,
+                  "w_behind":  1.595,
+                  "w_near":  1.365,
+                  "w_fast":  1.65,
+                  "w_slowly":  1.535,
+                  "w_well":  1.395,
+                  "w_quickly":  1.52,
+                  "w_hard":  1.39,
+                  "w_early":  1.385,
+                  "w_children":  1.8,
+                  "w_family":  1.57,
+                  "w_aunt":  1.365,
+                  "w_uncle":  1.425,
+                  "w_son":  1.5,
+                  "w_daughter":  1.395,
+                  "w_duck":  1.405,
+                  "w_pig":  1.405,
+                  "w_bike":  1.405,
+                  "w_bus":  1.475,
+                  "w_train":  1.535,
+                  "w_street":  1.68,
+                  "w_office":  1.675,
+                  "w_farm":  1.51,
+                  "w_zoo":  1.385,
+                  "w_forest":  1.82,
+                  "w_lake":  1.41,
+                  "w_sea":  1.32,
+                  "w_flower":  1.515,
+                  "w_tree":  1.355,
+                  "w_ball":  1.385,
+                  "w_song":  1.57,
+                  "w_music":  1.595,
+                  "w_picture":  1.55,
+                  "w_letter":  1.395,
+                  "w_computer":  1.64,
+                  "w_phone":  1.565,
+                  "w_box":  1.565,
+                  "w_cup":  1.41,
+                  "w_juice":  1.605,
+                  "w_rice":  1.485,
+                  "w_sandwich":  1.835,
+                  "w_coffee":  1.58,
+                  "w_hat":  1.4,
+                  "w_shirt":  1.435,
+                  "w_dress":  1.54,
+                  "w_watch":  1.485,
+                  "w_watches":  1.735,
+                  "w_listen":  1.655,
+                  "w_listens":  1.82,
+                  "w_write":  1.415,
+                  "w_writes":  1.585,
+                  "w_ride":  1.35,
+                  "w_rides":  1.565,
+                  "w_climb":  1.535,
+                  "w_climbs":  1.71,
+                  "w_jump":  1.47,
+                  "w_jumps":  1.63,
+                  "w_help":  1.38,
+                  "w_helps":  1.525,
+                  "w_funny":  1.4,
+                  "w_clean":  1.535,
+                  "w_dirty":  1.365,
+                  "w_busy":  1.385,
+                  "w_quiet":  1.535,
+                  "w_angry":  1.465,
+                  "w_kind":  1.465,
+                  "w_young":  1.45,
+                  "w_long":  1.445,
+                  "w_easy":  1.395,
+                  "w_difficult":  1.51,
+                  "w_delicious":  1.66,
+                  "w_over":  1.38,
+                  "w_with":  1.485,
+                  "w_into":  1.36,
+                  "w_late":  1.395,
+                  "w_loudly":  1.54,
+                  "w_together":  1.545,
+                  "w_carefully":  1.595,
+                  "w_this":  1.44,
+                  "w_some":  1.5
+              },
+    "sentences":  {
+                      "s_001":  {
+                                    "text":  "I eat an apple.",
+                                    "duration":  1.895,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.245,
+                                                       0.48,
+                                                       0.62
+                                                   ]
+                                },
+                      "s_002":  {
+                                    "text":  "She is happy.",
+                                    "duration":  1.875,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.405,
+                                                       0.56
+                                                   ]
+                                },
+                      "s_003":  {
+                                    "text":  "The cat is on the table.",
+                                    "duration":  2.285,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.56,
+                                                       0.71,
+                                                       0.855,
+                                                       0.94
+                                                   ]
+                                },
+                      "s_004":  {
+                                    "text":  "Birds fly.",
+                                    "duration":  1.655,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.415
+                                                   ]
+                                },
+                      "s_005":  {
+                                    "text":  "We go to the park.",
+                                    "duration":  2,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.25,
+                                                       0.485,
+                                                       0.6,
+                                                       0.7
+                                                   ]
+                                },
+                      "s_006":  {
+                                    "text":  "It is a big dog.",
+                                    "duration":  1.975,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.375,
+                                                       0.435,
+                                                       0.71
+                                                   ]
+                                },
+                      "s_007":  {
+                                    "text":  "He runs fast.",
+                                    "duration":  2.015,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.305,
+                                                       0.615
+                                                   ]
+                                },
+                      "s_008":  {
+                                    "text":  "They play football.",
+                                    "duration":  2.03,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.25,
+                                                       0.58
+                                                   ]
+                                },
+                      "s_009":  {
+                                    "text":  "The water is cold.",
+                                    "duration":  2.055,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.59,
+                                                       0.755
+                                                   ]
+                                },
+                      "s_010":  {
+                                    "text":  "My sister walks to the park.",
+                                    "duration":  2.635,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.765,
+                                                       1.115,
+                                                       1.24,
+                                                       1.325
+                                                   ]
+                                },
+                      "s_011":  {
+                                    "text":  "The book is under the bed.",
+                                    "duration":  2.16,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.495,
+                                                       0.645,
+                                                       0.875,
+                                                       0.965
+                                                   ]
+                                },
+                      "s_012":  {
+                                    "text":  "The teacher reads a new book.",
+                                    "duration":  2.445,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.68,
+                                                       0.945,
+                                                       1.005,
+                                                       1.225
+                                                   ]
+                                },
+                      "s_013":  {
+                                    "text":  "You are a good student.",
+                                    "duration":  2.115,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.27,
+                                                       0.43,
+                                                       0.485,
+                                                       0.71
+                                                   ]
+                                },
+                      "s_014":  {
+                                    "text":  "The baby sleeps.",
+                                    "duration":  2.075,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.56
+                                                   ]
+                                },
+                      "s_015":  {
+                                    "text":  "She drinks milk.",
+                                    "duration":  2.025,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.365,
+                                                       0.78
+                                                   ]
+                                },
+                      "s_016":  {
+                                    "text":  "The dog swims in the river.",
+                                    "duration":  2.435,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.535,
+                                                       0.955,
+                                                       1.065,
+                                                       1.185
+                                                   ]
+                                },
+                      "s_017":  {
+                                    "text":  "We are tired.",
+                                    "duration":  1.815,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.445
+                                                   ]
+                                },
+                      "s_018":  {
+                                    "text":  "They walk slowly.",
+                                    "duration":  1.94,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.25,
+                                                       0.55
+                                                   ]
+                                },
+                      "s_019":  {
+                                    "text":  "My mother is happy.",
+                                    "duration":  2.125,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.645,
+                                                       0.81
+                                                   ]
+                                },
+                      "s_020":  {
+                                    "text":  "The sky is blue.",
+                                    "duration":  1.95,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.58,
+                                                       0.72
+                                                   ]
+                                },
+                      "s_021":  {
+                                    "text":  "The soup is hot.",
+                                    "duration":  2.005,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.565,
+                                                       0.715
+                                                   ]
+                                },
+                      "s_022":  {
+                                    "text":  "I am hungry.",
+                                    "duration":  1.805,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.245,
+                                                       0.39
+                                                   ]
+                                },
+                      "s_023":  {
+                                    "text":  "My friends are happy.",
+                                    "duration":  2.19,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.745,
+                                                       0.87
+                                                   ]
+                                },
+                      "s_024":  {
+                                    "text":  "The room is small.",
+                                    "duration":  1.99,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.515,
+                                                       0.655
+                                                   ]
+                                },
+                      "s_025":  {
+                                    "text":  "The day is sunny.",
+                                    "duration":  1.865,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.465,
+                                                       0.61
+                                                   ]
+                                },
+                      "s_026":  {
+                                    "text":  "My brother is tall.",
+                                    "duration":  2.17,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.715,
+                                                       0.895
+                                                   ]
+                                },
+                      "s_027":  {
+                                    "text":  "The grass is green.",
+                                    "duration":  2.1,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.615,
+                                                       0.76
+                                                   ]
+                                },
+                      "s_028":  {
+                                    "text":  "She is a good teacher.",
+                                    "duration":  2.215,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.405,
+                                                       0.545,
+                                                       0.61,
+                                                       0.835
+                                                   ]
+                                },
+                      "s_029":  {
+                                    "text":  "He is an old man.",
+                                    "duration":  2.205,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.32,
+                                                       0.465,
+                                                       0.6,
+                                                       0.915
+                                                   ]
+                                },
+                      "s_030":  {
+                                    "text":  "It is a black cat.",
+                                    "duration":  2.08,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.375,
+                                                       0.435,
+                                                       0.805
+                                                   ]
+                                },
+                      "s_031":  {
+                                    "text":  "They are my friends.",
+                                    "duration":  2.1,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.27,
+                                                       0.425,
+                                                       0.63
+                                                   ]
+                                },
+                      "s_032":  {
+                                    "text":  "My father is a doctor.",
+                                    "duration":  2.315,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.74,
+                                                       0.895,
+                                                       0.955
+                                                   ]
+                                },
+                      "s_033":  {
+                                    "text":  "I am a new student.",
+                                    "duration":  2.08,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.245,
+                                                       0.39,
+                                                       0.45,
+                                                       0.67
+                                                   ]
+                                },
+                      "s_034":  {
+                                    "text":  "It is a small bird.",
+                                    "duration":  2.09,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.375,
+                                                       0.435,
+                                                       0.86
+                                                   ]
+                                },
+                      "s_035":  {
+                                    "text":  "Pizza is a good dinner.",
+                                    "duration":  2.255,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.545,
+                                                       0.7,
+                                                       0.76,
+                                                       1.005
+                                                   ]
+                                },
+                      "s_036":  {
+                                    "text":  "The dog is in the garden.",
+                                    "duration":  2.26,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.56,
+                                                       0.71,
+                                                       0.815,
+                                                       0.91
+                                                   ]
+                                },
+                      "s_037":  {
+                                    "text":  "My bag is on the chair.",
+                                    "duration":  2.37,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.645,
+                                                       0.8,
+                                                       0.945,
+                                                       1.05
+                                                   ]
+                                },
+                      "s_038":  {
+                                    "text":  "The cheese is on the table.",
+                                    "duration":  2.345,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.615,
+                                                       0.765,
+                                                       0.915,
+                                                       1
+                                                   ]
+                                },
+                      "s_039":  {
+                                    "text":  "We are at the beach.",
+                                    "duration":  2.015,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.485,
+                                                       0.6,
+                                                       0.69
+                                                   ]
+                                },
+                      "s_040":  {
+                                    "text":  "The bird is in the sky.",
+                                    "duration":  2.115,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.52,
+                                                       0.675,
+                                                       0.78,
+                                                       0.86
+                                                   ]
+                                },
+                      "s_041":  {
+                                    "text":  "My sister is at the library.",
+                                    "duration":  2.63,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.78,
+                                                       0.945,
+                                                       1.07,
+                                                       1.185
+                                                   ]
+                                },
+                      "s_042":  {
+                                    "text":  "The cat is under the chair.",
+                                    "duration":  2.37,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.56,
+                                                       0.71,
+                                                       0.94,
+                                                       1.05
+                                                   ]
+                                },
+                      "s_043":  {
+                                    "text":  "I am in the kitchen.",
+                                    "duration":  2.015,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.245,
+                                                       0.405,
+                                                       0.51,
+                                                       0.6
+                                                   ]
+                                },
+                      "s_044":  {
+                                    "text":  "It snows.",
+                                    "duration":  1.75,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.275
+                                                   ]
+                                },
+                      "s_045":  {
+                                    "text":  "It rains.",
+                                    "duration":  1.68,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.3
+                                                   ]
+                                },
+                      "s_046":  {
+                                    "text":  "My brother swims well.",
+                                    "duration":  2.38,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.69,
+                                                       1.12
+                                                   ]
+                                },
+                      "s_047":  {
+                                    "text":  "The girl sings.",
+                                    "duration":  1.965,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.525
+                                                   ]
+                                },
+                      "s_048":  {
+                                    "text":  "The horse runs fast.",
+                                    "duration":  2.31,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.615,
+                                                       0.915
+                                                   ]
+                                },
+                      "s_049":  {
+                                    "text":  "I sleep well.",
+                                    "duration":  1.91,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.245,
+                                                       0.67
+                                                   ]
+                                },
+                      "s_050":  {
+                                    "text":  "We work hard.",
+                                    "duration":  1.785,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.255,
+                                                       0.535
+                                                   ]
+                                },
+                      "s_051":  {
+                                    "text":  "My mother cooks dinner.",
+                                    "duration":  2.235,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.62,
+                                                       0.98
+                                                   ]
+                                },
+                      "s_052":  {
+                                    "text":  "I like pizza.",
+                                    "duration":  1.89,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.235,
+                                                       0.485
+                                                   ]
+                                },
+                      "s_053":  {
+                                    "text":  "He drinks hot tea.",
+                                    "duration":  2.105,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.29,
+                                                       0.69,
+                                                       0.95
+                                                   ]
+                                },
+                      "s_054":  {
+                                    "text":  "She brushes her teeth.",
+                                    "duration":  2.31,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.365,
+                                                       0.865,
+                                                       1.005
+                                                   ]
+                                },
+                      "s_055":  {
+                                    "text":  "We eat an orange.",
+                                    "duration":  2.07,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.53,
+                                                       0.67
+                                                   ]
+                                },
+                      "s_056":  {
+                                    "text":  "He opens the door.",
+                                    "duration":  2.03,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.68,
+                                                       0.79
+                                                   ]
+                                },
+                      "s_057":  {
+                                    "text":  "We have a big breakfast.",
+                                    "duration":  2.345,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.26,
+                                                       0.465,
+                                                       0.53,
+                                                       0.795
+                                                   ]
+                                },
+                      "s_058":  {
+                                    "text":  "I wash my hair.",
+                                    "duration":  2.05,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.575,
+                                                       0.775
+                                                   ]
+                                },
+                      "s_059":  {
+                                    "text":  "They live in the city.",
+                                    "duration":  1.965,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.265,
+                                                       0.485,
+                                                       0.595,
+                                                       0.67
+                                                   ]
+                                },
+                      "s_060":  {
+                                    "text":  "The cat sits on the sofa.",
+                                    "duration":  2.505,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.555,
+                                                       0.865,
+                                                       1.01,
+                                                       1.085
+                                                   ]
+                                },
+                      "s_061":  {
+                                    "text":  "My father works in the hospital.",
+                                    "duration":  2.855,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.73,
+                                                       1.105,
+                                                       1.21,
+                                                       1.305
+                                                   ]
+                                },
+                      "s_062":  {
+                                    "text":  "I go to the shop.",
+                                    "duration":  1.995,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.435,
+                                                       0.55,
+                                                       0.64
+                                                   ]
+                                },
+                      "s_063":  {
+                                    "text":  "The fish swims in the water.",
+                                    "duration":  2.42,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.51,
+                                                       0.915,
+                                                       1.025,
+                                                       1.12
+                                                   ]
+                                },
+                      "s_064":  {
+                                    "text":  "The students study in the classroom.",
+                                    "duration":  2.945,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.715,
+                                                       1.11,
+                                                       1.23,
+                                                       1.32
+                                                   ]
+                                },
+                      "s_065":  {
+                                    "text":  "The girl dances in the garden.",
+                                    "duration":  2.545,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.515,
+                                                       1.025,
+                                                       1.13,
+                                                       1.22
+                                                   ]
+                                },
+                      "s_066":  {
+                                    "text":  "The children are happy.",
+                                    "duration":  2.25,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.79,
+                                                       0.935
+                                                   ]
+                                },
+                      "s_067":  {
+                                    "text":  "My aunt is kind.",
+                                    "duration":  2.085,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.32,
+                                                       0.58,
+                                                       0.73
+                                                   ]
+                                },
+                      "s_068":  {
+                                    "text":  "The street is busy.",
+                                    "duration":  2.015,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.585,
+                                                       0.715
+                                                   ]
+                                },
+                      "s_069":  {
+                                    "text":  "The sandwich is delicious.",
+                                    "duration":  2.495,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.8,
+                                                       0.95
+                                                   ]
+                                },
+                      "s_070":  {
+                                    "text":  "My room is clean.",
+                                    "duration":  2.085,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.59,
+                                                       0.745
+                                                   ]
+                                },
+                      "s_071":  {
+                                    "text":  "The lake is quiet.",
+                                    "duration":  2.015,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.23,
+                                                       0.515,
+                                                       0.66
+                                                   ]
+                                },
+                      "s_072":  {
+                                    "text":  "He is a funny boy.",
+                                    "duration":  1.97,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.44,
+                                                       0.5,
+                                                       0.835
+                                                   ]
+                                },
+                      "s_073":  {
+                                    "text":  "It is an easy song.",
+                                    "duration":  2.17,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.375,
+                                                       0.495,
+                                                       0.825
+                                                   ]
+                                },
+                      "s_074":  {
+                                    "text":  "My uncle is a doctor.",
+                                    "duration":  2.27,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.32,
+                                                       0.695,
+                                                       0.845,
+                                                       0.91
+                                                   ]
+                                },
+                      "s_075":  {
+                                    "text":  "She is a young teacher.",
+                                    "duration":  2.315,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.405,
+                                                       0.545,
+                                                       0.63,
+                                                       0.935
+                                                   ]
+                                },
+                      "s_076":  {
+                                    "text":  "It is a long train.",
+                                    "duration":  2.095,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.375,
+                                                       0.455,
+                                                       0.745
+                                                   ]
+                                },
+                      "s_077":  {
+                                    "text":  "They are my children.",
+                                    "duration":  2.155,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.27,
+                                                       0.425,
+                                                       0.61
+                                                   ]
+                                },
+                      "s_078":  {
+                                    "text":  "The ball is under the table.",
+                                    "duration":  2.365,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.565,
+                                                       0.725,
+                                                       0.955,
+                                                       1.045
+                                                   ]
+                                },
+                      "s_079":  {
+                                    "text":  "My phone is in the bag.",
+                                    "duration":  2.255,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.645,
+                                                       0.8,
+                                                       0.905,
+                                                       0.99
+                                                   ]
+                                },
+                      "s_080":  {
+                                    "text":  "The duck is on the lake.",
+                                    "duration":  2.125,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.485,
+                                                       0.635,
+                                                       0.78,
+                                                       0.88
+                                                   ]
+                                },
+                      "s_081":  {
+                                    "text":  "We are at the zoo.",
+                                    "duration":  1.86,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.485,
+                                                       0.6,
+                                                       0.69
+                                                   ]
+                                },
+                      "s_082":  {
+                                    "text":  "The flower is in the garden.",
+                                    "duration":  2.36,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.19,
+                                                       0.675,
+                                                       0.84,
+                                                       0.945,
+                                                       1.04
+                                                   ]
+                                },
+                      "s_083":  {
+                                    "text":  "The picture is on the door.",
+                                    "duration":  2.345,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.2,
+                                                       0.7,
+                                                       0.865,
+                                                       1.01,
+                                                       1.105
+                                                   ]
+                                },
+                      "s_084":  {
+                                    "text":  "The children play together.",
+                                    "duration":  2.485,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.79,
+                                                       1.07
+                                                   ]
+                                },
+                      "s_085":  {
+                                    "text":  "My aunt sings loudly.",
+                                    "duration":  2.325,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.32,
+                                                       0.555,
+                                                       0.94
+                                                   ]
+                                },
+                      "s_086":  {
+                                    "text":  "We walk together.",
+                                    "duration":  1.94,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.24,
+                                                       0.545
+                                                   ]
+                                },
+                      "s_087":  {
+                                    "text":  "The dog jumps.",
+                                    "duration":  1.96,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.565
+                                                   ]
+                                },
+                      "s_088":  {
+                                    "text":  "I write carefully.",
+                                    "duration":  2.04,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.51
+                                                   ]
+                                },
+                      "s_089":  {
+                                    "text":  "My son runs fast.",
+                                    "duration":  2.375,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.31,
+                                                       0.665,
+                                                       0.975
+                                                   ]
+                                },
+                      "s_090":  {
+                                    "text":  "I drink coffee.",
+                                    "duration":  2.02,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.58
+                                                   ]
+                                },
+                      "s_091":  {
+                                    "text":  "She writes a letter.",
+                                    "duration":  2.03,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.38,
+                                                       0.695,
+                                                       0.775
+                                                   ]
+                                },
+                      "s_092":  {
+                                    "text":  "He rides a bike.",
+                                    "duration":  1.96,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.305,
+                                                       0.62,
+                                                       0.685
+                                                   ]
+                                },
+                      "s_093":  {
+                                    "text":  "My daughter eats rice.",
+                                    "duration":  2.225,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.295,
+                                                       0.66,
+                                                       0.9
+                                                   ]
+                                },
+                      "s_094":  {
+                                    "text":  "We help our family.",
+                                    "duration":  2.12,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.26,
+                                                       0.565,
+                                                       0.715
+                                                   ]
+                                },
+                      "s_095":  {
+                                    "text":  "The boy has a new phone.",
+                                    "duration":  2.25,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.44,
+                                                       0.665,
+                                                       0.725,
+                                                       0.945
+                                                   ]
+                                },
+                      "s_096":  {
+                                    "text":  "They watch the train.",
+                                    "duration":  2.085,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.25,
+                                                       0.6,
+                                                       0.71
+                                                   ]
+                                },
+                      "s_097":  {
+                                    "text":  "We listen to the music.",
+                                    "duration":  2.215,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.26,
+                                                       0.645,
+                                                       0.76,
+                                                       0.85
+                                                   ]
+                                },
+                      "s_098":  {
+                                    "text":  "The children go to the zoo.",
+                                    "duration":  2.385,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.8,
+                                                       1,
+                                                       1.115,
+                                                       1.215
+                                                   ]
+                                },
+                      "s_099":  {
+                                    "text":  "The cat climbs into the box.",
+                                    "duration":  2.745,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.555,
+                                                       1.005,
+                                                       1.24,
+                                                       1.34
+                                                   ]
+                                },
+                      "s_100":  {
+                                    "text":  "My uncle works on the farm.",
+                                    "duration":  2.61,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.32,
+                                                       0.68,
+                                                       1.05,
+                                                       1.195,
+                                                       1.27
+                                                   ]
+                                },
+                      "s_101":  {
+                                    "text":  "The bird flies over the tree.",
+                                    "duration":  2.61,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.215,
+                                                       0.515,
+                                                       0.995,
+                                                       1.23,
+                                                       1.32
+                                                   ]
+                                },
+                      "s_102":  {
+                                    "text":  "I ride to the park.",
+                                    "duration":  2.035,
+                                    "wordStarts":  [
+                                                       0.11,
+                                                       0.225,
+                                                       0.52,
+                                                       0.635,
+                                                       0.735
+                                                   ]
+                                }
+                  }
+}

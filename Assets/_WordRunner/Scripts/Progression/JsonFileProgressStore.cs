@@ -1,10 +1,12 @@
 // ============================================================================
 // RF15 - Guardado y carga VERSIONADO y ROBUSTO ante cierres inesperados.
 //
-// Archivo: <persistentDataPath>/wordrunner_save.json
+// Archivo: <persistentDataPath>/wordrunner_save.json (Partida 1). Las partidas 2 y 3 usan
+// wordrunner_save_2.json y wordrunner_save_3.json con exactamente las mismas garantías
+// (ver SaveSlots): cada partida es un archivo independiente, versionado y con respaldo.
 //
 //  1) Versionado: el archivo guarda "version". Al cargar uno antiguo se aplican
-//     migraciones paso a paso (Migrate) hasta la versión actual.
+//     migraciones paso a paso (Migrate) hasta la versión actual (v1 -> v2 -> v3 -> v4).
 //  2) Integridad: se guarda un checksum del contenido. Si el archivo está a medio
 //     escribir o dañado, el checksum no coincide y se descarta.
 //  3) Escritura atómica: se escribe primero en ".tmp" y luego se REEMPLAZA el
@@ -15,22 +17,27 @@
 //     de la versión anterior del juego, si existen).
 //  5) Se guarda en cada cambio (cada recompensa), no solo al salir.
 //
-// Persiste: progreso (estrellas por nivel), economía (XP, nivel, monedas) y deja
-// reservados los campos de logros y modelo de dominio para cuando existan.
+// Persiste: progreso (estrellas por nivel), economía (XP, nivel, monedas) y, desde la
+// versión 3, el aprendizaje: modelo de dominio (dominio por palabra, patrón y sub-destreza),
+// dificultad dinámica, oraciones ya vistas, estadísticas y logros (LearningSaveData);
+// desde la versión 4, la tienda: personajes comprados y el elegido (CharacterSaveData).
 // ============================================================================
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
 using UnityEngine;
+using WordRunner.Characters;
+using WordRunner.Learning;
 
 namespace WordRunner.Progression
 {
     public class JsonFileProgressStore : IProgressStore
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 4;
         public const string FileName = "wordrunner_save.json";
 
         /// <summary>Contenido guardado (lo que cambia entre versiones).</summary>
@@ -43,9 +50,13 @@ namespace WordRunner.Progression
             public int xp;
             public int coins;
             public Dictionary<string, int> stars = new();
-            // v2: reservados para RF11 (logros) y RF5 (modelo de dominio).
+            // v2: campos reservados para logros y dominio (en v3 pasan a "learning"; se conservan para migrar).
             public List<string> achievements = new();
             public Dictionary<string, float> mastery = new();
+            // v3: todo el aprendizaje del jugador (RF5, RF6, RF11).
+            public LearningSaveData learning = new();
+            // v4: tienda de personajes.
+            public CharacterSaveData characters = new();
         }
 
         /// <summary>Lo que se escribe en disco: los datos + su checksum.</summary>
@@ -70,14 +81,22 @@ namespace WordRunner.Progression
 
         /// <param name="directory">Carpeta del guardado (por defecto Application.persistentDataPath; las pruebas usan una temporal).</param>
         /// <param name="migrateLegacy">Traer los datos de PlayerPrefs si no hay archivo (las pruebas lo desactivan).</param>
-        public JsonFileProgressStore(string directory = null, bool migrateLegacy = true)
+        /// <param name="fileName">Archivo de la partida (por defecto el de la Partida 1).</param>
+        public JsonFileProgressStore(string directory = null, bool migrateLegacy = true, string fileName = null)
         {
             _migrateLegacy = migrateLegacy;
             directory ??= Application.persistentDataPath;
             Directory.CreateDirectory(directory);
-            _path = Path.Combine(directory, FileName);
+            _path = Path.Combine(directory, string.IsNullOrEmpty(fileName) ? FileName : fileName);
             _data = Load();
         }
+
+        /// <summary>Fecha del último guardado (UTC) o null si la partida aún no se ha escrito.</summary>
+        public DateTime? SavedAtUtc =>
+            DateTime.TryParse(_data.savedAtUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) ? d : (DateTime?)null;
+
+        /// <summary>Estrellas guardadas (para el resumen de la partida).</summary>
+        public int StagesWithStars => _data.stars.Count(kv => kv.Value > 0);
 
         // ------------------------------------------------------------------
         // IProgressStore
@@ -101,6 +120,22 @@ namespace WordRunner.Progression
         {
             _data.level = s.level; _data.xp = s.xp; _data.coins = s.coins;
             Write(); // se guarda en cada cambio: un cierre inesperado pierde como mucho la última acción
+        }
+
+        public LearningSaveData LoadLearning() => _data.learning;
+
+        public void SaveLearning(LearningSaveData learning)
+        {
+            _data.learning = (learning ?? new LearningSaveData()).Sanitize();
+            Write();
+        }
+
+        public CharacterSaveData LoadCharacters() => _data.characters;
+
+        public void SaveCharacters(CharacterSaveData characters)
+        {
+            _data.characters = (characters ?? new CharacterSaveData()).Sanitize();
+            Write();
         }
 
         public void Flush() => Write();
@@ -155,9 +190,28 @@ namespace WordRunner.Progression
                 data.mastery ??= new Dictionary<string, float>();
                 data.version = 2;
             }
+            if (data.version == 2)
+            {
+                // v2 -> v3: aparece el aprendizaje. El nivel de inglés inicial sale de los niveles
+                // fijos que ya se hubieran completado (sistema anterior) y se traen los logros reservados.
+                data.learning ??= new LearningSaveData();
+                int completed = data.stars?.Count(kv => kv.Value > 0) ?? 0;
+                data.learning.difficultyRating = Mathf.Max(data.learning.difficultyRating, Mathf.Min(completed, 2));
+                foreach (var id in data.achievements ?? new List<string>())
+                    if (!data.learning.achievements.Contains(id)) data.learning.achievements.Add(id);
+                data.version = 3;
+            }
+            if (data.version == 3)
+            {
+                // v3 -> v4: aparece la tienda; todos empiezan con el personaje base.
+                data.characters ??= new CharacterSaveData();
+                data.version = 4;
+            }
             data.stars ??= new Dictionary<string, int>();
             data.achievements ??= new List<string>();
             data.mastery ??= new Dictionary<string, float>();
+            data.learning = (data.learning ?? new LearningSaveData()).Sanitize();
+            data.characters = (data.characters ?? new CharacterSaveData()).Sanitize();
         }
 
         /// <summary>Primera vez con este sistema: trae XP, monedas y estrellas que había en PlayerPrefs.</summary>

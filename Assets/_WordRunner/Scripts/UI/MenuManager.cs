@@ -75,6 +75,8 @@ namespace WordRunner.UI
             var cancel = InputHub.Asset != null ? InputHub.Asset.FindAction("UI/Cancel", false) : null;
             if (cancel != null && cancel.WasPressedThisFrame())
             {
+                // La pantalla puede quedarse el "Cancelar" (p. ej. para cerrar una confirmación).
+                if (Current != null && Current.ConsumeCancel != null && Current.ConsumeCancel()) return;
                 if (_stack.Count > 1) Back();
                 else CancelAtRoot?.Invoke();
                 return;

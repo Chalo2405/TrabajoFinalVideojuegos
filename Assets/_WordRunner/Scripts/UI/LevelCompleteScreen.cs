@@ -1,7 +1,8 @@
 // ============================================================================
 // RF7 - Pantalla de nivel completado. Aparece al recibir LevelCompleted y muestra:
-// las estrellas apareciendo una por una, el resumen del nivel, la XP y las monedas
-// ganadas (con cuenta animada) y los botones Siguiente nivel / Reintentar / Menú.
+// las estrellas apareciendo una por una (una por cada vida que quedó), el resumen del nivel, la XP y las monedas
+// ganadas (con cuenta animada), cómo cambió el nivel de inglés en la partida (RF6)
+// y los botones Siguiente nivel / Reintentar / Menú.
 //
 // PATRÓN OBSERVER: solo escucha LevelCompleted. Las recompensas las calcula con
 // RewardCalculator y la misma configuración que usa el ProgressionManager, por lo que
@@ -13,6 +14,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using WordRunner.Core;
+using WordRunner.Learning;
 using WordRunner.Levels;
 using WordRunner.Progression;
 
@@ -24,7 +26,10 @@ namespace WordRunner.UI
         private RectTransform _panel;
         private readonly RectTransform[] _stars = new RectTransform[3];
         private readonly Image[] _starImages = new Image[3];
-        private TextMeshProUGUI _summary, _xpText, _coinsText;
+        private TextMeshProUGUI _summary, _xpText, _coinsText, _tierLine;
+
+        /// <summary>Texto del cambio de nivel de inglés mostrado (para pruebas).</summary>
+        public string TierLine => _tierLine != null ? _tierLine.text : "";
         private Button _next, _retry, _menu;
         private UIConfetti _confetti;
         private Coroutine _routine;
@@ -83,6 +88,12 @@ namespace WordRunner.UI
             _xpText = RewardRow(_panel, "XP", new Vector2(-210f, -490f), WordRunnerPalette.Correct);
             _coinsText = RewardRow(_panel, "Monedas", new Vector2(210f, -490f), WordRunnerPalette.Warning);
 
+            // Nivel de inglés: con qué nivel empezó la partida y con cuál termina.
+            var tierRt = UIKit.CreateRect("TierLine", _panel);
+            UIKit.Place(tierRt, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -652f), new Vector2(920f, 56f));
+            _tierLine = UIKit.AddText(tierRt, "", 34f, WordRunnerPalette.Text, FontStyles.Bold, TextAlignmentOptions.Center, UITheme.Current.bodyFont);
+            _tierLine.richText = true;
+
             // Botones.
             var buttons = UIKit.CreateRect("Buttons", _panel);
             UIKit.Place(buttons, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(940f, 100f));
@@ -95,7 +106,14 @@ namespace WordRunner.UI
             layout.childForceExpandHeight = false;
 
             var size = new Vector2(290f, 84f);
-            _next = MenuButton.Create(buttons, "Siguiente nivel", () => { Leave(); SceneTransition.ToNextLevel(); }, size, 34f);
+            _next = MenuButton.Create(buttons, "Siguiente nivel", () =>
+            {
+                Leave();
+                // El nivel que sigue al completado (si se repetía uno inferior, el siguiente a ese).
+                var learning = LearningDirector.Instance;
+                if (learning != null && learning.Difficulty != null) SceneTransition.ToLevel(learning.NextTier);
+                else SceneTransition.ToNextLevel();
+            }, size, 34f);
             _retry = MenuButton.Create(buttons, "Reintentar", () => { Leave(); SceneTransition.Restart(); }, size, 34f);
             _menu = MenuButton.Create(buttons, "Menú", () => { Leave(); SceneTransition.ToMainMenu(); }, size, 34f);
 
@@ -145,11 +163,17 @@ namespace WordRunner.UI
 
         private IEnumerator Show(LevelResult result)
         {
+            // Un fotograma de espera: así el LearningDirector ya aplicó la subida de nivel.
+            yield return null;
             _shown = true;
             InputHub.SetGameplayEnabled(false); // el salto y el envío no deben actuar detrás de la pantalla
 
+            // Con la dificultad dinámica siempre hay una partida siguiente (se genera al momento).
+            var learning = LearningDirector.Instance;
             var catalog = LevelCatalog.Instance;
-            bool hasNext = catalog != null && SceneFlow.CurrentLevelIndex + 1 < catalog.Count;
+            bool hasNext = learning != null && learning.Difficulty != null
+                || catalog != null && SceneFlow.CurrentLevelIndex + 1 < catalog.Count;
+            _tierLine.text = learning != null && learning.Difficulty != null ? DescribeTierChange(learning.LastChange.previousTier, learning.LastChange.newTier) : "";
             _next.gameObject.SetActive(hasNext);
             var selectables = new List<Selectable>();
             if (hasNext) selectables.Add(_next);
@@ -197,6 +221,17 @@ namespace WordRunner.UI
             var first = hasNext ? _next : _retry;
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(first.gameObject);
             _routine = null;
+        }
+
+        /// <summary>Texto del cambio de nivel de inglés: en verde si sube, en naranja si baja.</summary>
+        public static string DescribeTierChange(int from, int to)
+        {
+            var cfg = DifficultyConfig.Default;
+            string a = cfg.Get(from).nameEs, b = cfg.Get(to).nameEs;
+            if (to > from) return $"Nivel de inglés: {a}, <color={UIKit.Hex(WordRunnerPalette.Correct)}>¡subes a {b}!</color>";
+            if (to < from) return $"Nivel de inglés: {a}, <color={UIKit.Hex(WordRunnerPalette.Warning)}>bajas a {b}</color>";
+            if (to == cfg.MaxTier) return $"<color={UIKit.Hex(WordRunnerPalette.Correct)}>¡Superaste el nivel máximo, {b}!</color>";
+            return $"Nivel de inglés: te mantienes en <color={UIKit.Hex(WordRunnerPalette.Pronoun)}>{b}</color>";
         }
 
         private static IEnumerator CountUp(TextMeshProUGUI text, int target, bool withSound)

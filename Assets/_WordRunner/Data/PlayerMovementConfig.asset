@@ -30,7 +30,7 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
-  groundCheckSize: {x: 0.7, y: 0.08}
+  groundCheckSize: {x: 0.5, y: 0.08}
   groundCheckOffset: {x: 0, y: -0.02}
   hurtKnockback: {x: 4, y: 7}
   hurtStunTime: 0.45

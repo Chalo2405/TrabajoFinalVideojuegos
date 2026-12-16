@@ -14,6 +14,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using WordRunner.Core;
+using WordRunner.Learning;
 using WordRunner.Levels;
 using WordRunner.Progression;
 using WordRunner.UI;
@@ -32,7 +33,7 @@ namespace WordRunner.Tests
             UiTestSupport.BeginIsolatedProfile();
             SceneFlow.NotifyLevelStarted(-1); // cada prueba empieza en el nivel por defecto (no arrastra el anterior)
         }
-        [TearDown] public void Teardown() => UiTestSupport.EndIsolatedProfile("level_01", "level_02", "debug_level");
+        [TearDown] public void Teardown() => UiTestSupport.EndIsolatedProfile("level_01", "level_02", "debug_level", "tier_0", "tier_1", "tier_2");
 
         private static IEnumerator OpenGameplay()
         {
@@ -353,23 +354,32 @@ namespace WordRunner.Tests
         }
 
         [UnityTest]
-        public IEnumerator LevelComplete_NextLevel_LoadsLevel02_AndTheGameRespondsAgain()
+        public IEnumerator LevelComplete_NextLevel_GeneratesANewStage_WithAnotherMapAndOtherSentences()
         {
             yield return CompleteRealLevel();
-            Assert.AreEqual("Button_Siguiente nivel", UiTestSupport.Selected);
+            var previous = GameManager.Instance;
+            string previousMap = previous.Level.id;
+            string previousSentence = previous.CurrentSentence?.id;
+            StringAssert.Contains("Nivel de inglés", Object.FindFirstObjectByType<LevelCompleteScreen>().TierLine);
+            Assert.AreEqual("Button_Siguiente nivel", UiTestSupport.Selected, "Con la dificultad dinámica siempre hay partida siguiente");
             UiTestSupport.Submit(UiTestSupport.Find<Button>("Button_Siguiente nivel").gameObject);
-            yield return WaitForLevel("level_02");
+            yield return WaitForNewStage(previous);
             Assert.IsTrue(InputHub.Asset.FindActionMap("Player").enabled);
-            Assert.AreEqual(1, SceneFlow.CurrentLevelIndex);
+            Assert.AreEqual(LearningDirector.Instance.StageStartTier, SceneFlow.CurrentLevelIndex);
+            Assert.AreNotEqual(previousMap, GameManager.Instance.Level.id, "El mapa no se repite dos partidas seguidas");
+            Assert.AreNotEqual(previousSentence, GameManager.Instance.CurrentSentence.id, "Las oraciones vistas hace poco no se repiten");
         }
 
         [UnityTest]
         public IEnumerator LevelComplete_Retry_ReloadsTheSameLevel()
         {
             yield return CompleteRealLevel();
+            var previous = GameManager.Instance;
+            int startTier = SceneFlow.CurrentLevelIndex;
             UiTestSupport.Submit(UiTestSupport.Find<Button>("Button_Reintentar").gameObject);
-            yield return WaitForLevel("level_01");
+            yield return WaitForNewStage(previous);
             Assert.IsTrue(InputHub.Asset.FindActionMap("Player").enabled);
+            Assert.AreEqual(startTier, SceneFlow.CurrentLevelIndex, "Reintentar empieza en el mismo nivel de inglés");
             Assert.AreEqual(0, GameManager.Instance.SentenceIndex, "Debe empezar de cero");
         }
 
@@ -383,17 +393,18 @@ namespace WordRunner.Tests
             Assert.AreEqual(SceneFlow.MainMenuScene, SceneManager.GetActiveScene().name);
         }
 
-        private static IEnumerator WaitForLevel(string levelId)
+        private static IEnumerator WaitForNewStage(GameManager previous)
         {
             float timeout = 10f;
-            while ((GameManager.Instance == null || GameManager.Instance.Level == null || GameManager.Instance.Level.id != levelId
-                    || GameManager.Instance.State != GameState.Playing) && timeout > 0f)
+            while ((GameManager.Instance == null || GameManager.Instance == previous || GameManager.Instance.State != GameState.Playing
+                    || GameManager.Instance.CurrentSentence == null) && timeout > 0f)
             {
                 timeout -= Time.unscaledDeltaTime;
                 yield return null;
             }
             Assert.IsNotNull(GameManager.Instance);
-            Assert.AreEqual(levelId, GameManager.Instance.Level.id);
+            Assert.AreNotSame(previous, GameManager.Instance, "Debía cargarse una partida nueva");
+            StringAssert.StartsWith("tier_", GameManager.Instance.StageId);
             yield return new WaitForSecondsRealtime(0.5f);
         }
 

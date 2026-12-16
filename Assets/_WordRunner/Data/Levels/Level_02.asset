@@ -13,24 +13,26 @@ MonoBehaviour:
   m_Name: Level_02
   m_EditorClassIdentifier: WordRunner.Runtime::WordRunner.Levels.LevelData
   id: level_02
-  displayName: "Nivel 2 \xB7 El parque"
-  cefrLevel: 1
+  displayName: "Nivel 2 \xB7 Bosque nocturno"
+  cefrLevel: 0
   sentenceIds:
-  - s_007
+  - s_004
   - s_005
-  - s_012
+  - s_006
   spawnPoints:
-  - {x: 5, y: 4.1}
-  - {x: 9, y: 7.1}
-  - {x: 13, y: 4.1}
-  - {x: 16, y: 8.1}
-  - {x: 18.5, y: 4.1}
-  - {x: 26, y: 4.1}
-  - {x: 34, y: 7.1}
-  - {x: 37.5, y: 4.1}
-  - {x: 45, y: 5.1}
-  - {x: 48, y: 8.1}
-  - {x: 52.5, y: 5.1}
+  - {x: 4, y: 4.1}
+  - {x: 11.5, y: 4.1}
+  - {x: 7, y: 7.1}
+  - {x: 10, y: 10.1}
+  - {x: 19.5, y: 4.1}
+  - {x: 24, y: 7.1}
+  - {x: 27, y: 4.1}
+  - {x: 33, y: 9.1}
+  - {x: 35.5, y: 6.1}
+  - {x: 46.5, y: 4.1}
+  - {x: 51, y: 4.1}
+  - {x: 55, y: 8.1}
+  - {x: 58.5, y: 5.1}
   distractorCount: 2
   tilemapPrefab: {fileID: 2790458637358997556, guid: 966d697971aa4d943b54f3860a95291c, type: 3}
   music: {fileID: 8300000, guid: 4927dbf7144dcb848a0620eca2cc390e, type: 3}

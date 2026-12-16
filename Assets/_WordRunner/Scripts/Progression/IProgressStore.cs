@@ -1,7 +1,10 @@
 // ============================================================================
-// RF7/RF14 - Almacén del progreso. Hoy es PlayerPrefs; la interfaz permite
-// cambiarlo a SQLite más adelante sin tocar el menú ni la progresión.
+// RF7/RF14/RF15 - Almacén del progreso. El juego usa JsonFileProgressStore (archivo
+// versionado y atómico); la interfaz permite cambiarlo sin tocar el menú ni la progresión.
 // ============================================================================
+using WordRunner.Characters;
+using WordRunner.Learning;
+
 namespace WordRunner.Progression
 {
     /// <summary>Estado persistente del jugador.</summary>
@@ -25,6 +28,14 @@ namespace WordRunner.Progression
         PlayerSnapshot LoadPlayer();
         void SavePlayer(PlayerSnapshot snapshot);
 
+        /// <summary>RF5/RF6/RF11: modelo de dominio, dificultad, historial y logros.</summary>
+        LearningSaveData LoadLearning();
+        void SaveLearning(LearningSaveData data);
+
+        /// <summary>Tienda: personajes comprados y el que se usa.</summary>
+        CharacterSaveData LoadCharacters();
+        void SaveCharacters(CharacterSaveData data);
+
         /// <summary>Fuerza la escritura a disco.</summary>
         void Flush();
     }
@@ -36,8 +47,8 @@ namespace WordRunner.Progression
 
         public static IProgressStore Current
         {
-            // RF15: guardado en archivo JSON versionado y atómico (migra lo que hubiera en PlayerPrefs).
-            get => _current ??= new JsonFileProgressStore();
+            // RF15: archivo JSON versionado y atómico de la PARTIDA ACTIVA (3 ranuras, ver SaveSlots).
+            get => _current ??= SaveSlots.CreateStore(SaveSlots.ActiveSlot);
             set => _current = value;
         }
 

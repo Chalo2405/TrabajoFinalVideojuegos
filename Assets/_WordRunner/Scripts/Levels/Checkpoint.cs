@@ -1,5 +1,7 @@
 // ============================================================================
 // Checkpoint: al cruzarlo se convierte en el punto de reaparición del jugador.
+// Cuenta SIEMPRE la última bandera tocada, aunque ya estuviera activa: al volver atrás
+// por una palabra, una caída no devuelve al jugador a una bandera lejana.
 // ============================================================================
 using System.Collections;
 using UnityEngine;
@@ -32,12 +34,12 @@ namespace WordRunner.Levels
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (IsActive) return;
             var health = other.GetComponentInParent<PlayerHealth>();
             if (health == null) return;
 
-            IsActive = true;
             health.SetRespawnPoint((Vector2)transform.position + respawnOffset);
+            if (IsActive) return; // la bandera ya está izada: solo se actualiza el punto de reaparición
+            IsActive = true;
             if (flagRenderer != null && activeSprite != null) flagRenderer.sprite = activeSprite;
             if (flagLight != null) flagLight.enabled = true;
             if (activateParticles != null) activateParticles.Play();

@@ -17,6 +17,10 @@ namespace WordRunner.Levels
         [Tooltip("Espera en cada extremo (s).")]
         [SerializeField] private float waitAtEnds = 0.5f;
 
+        /// <summary>Recorrido y punto inicial (los leen el validador y el bot de pruebas).</summary>
+        public Vector2 Travel => travel;
+        public Vector2 PointA => Application.isPlaying ? _a : (Vector2)transform.position;
+
         private Rigidbody2D _rb;
         private Vector2 _a, _b;
         private bool _towardsB = true;

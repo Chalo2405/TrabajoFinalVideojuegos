@@ -398,6 +398,13 @@ namespace WordRunner.EditorTools
             AddSprite(root, "platform_moving", OrderTiles);
             var col = root.AddComponent<BoxCollider2D>();
             col.size = new Vector2(3f, 0.5f);
+            // De un solo sentido: se sube saltando desde abajo (sin golpearse la cabeza) y un
+            // ascensor que baja no aplasta al jugador que espera debajo.
+            col.usedByEffector = true;
+            var effector = root.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 160f;
+            effector.useSideFriction = false;
             var rb = root.AddComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;

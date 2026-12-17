@@ -1,139 +1,88 @@
 // ============================================================================
-// Validador de mapas: comprueba que el plataformeo de cada mapa TENGA SENTIDO.
-//
-// Calcula, con la física del salto del jugador, a qué superficies puede llegar
-// desde el inicio (búsqueda en anchura sobre las casillas donde se puede estar
-// de pie) y avisa si algo no se puede alcanzar:
-//   - cada palabra (punto de aparición), cada bandera y la puerta de salida
-//   - sin "escalar" paredes: a un bloque sólido solo se sube si está a 2 casillas
-//     o menos; a una plataforma de un solo sentido (se atraviesa desde abajo), a 3
-//   - huecos: 3 casillas vacías como mucho al mismo nivel, 2 si hay que subir
-//   - trampolines: elevan hasta 6 casillas; plataformas móviles y ascensores
-//     cuentan como superficies a lo largo de todo su recorrido
+// Validador de mapas: comprueba que el plataformeo de cada mapa TENGA SENTIDO, con
+// la física real del jugador (ver MapNavigation):
+//   1) IR:     cada palabra, cada bandera y la puerta se alcanzan con saltos cómodos.
+//   2) VOLVER: desde cualquier lugar al que se pueda llegar (o caer) se puede regresar
+//              al inicio con saltos cómodos. Así ninguna palabra queda fuera de alcance
+//              por haber avanzado o por haberse caído de una plataforma.
+//   3) SIN ADORNOS ENGAÑOSOS: toda superficie del mapa que parece pisable se puede pisar
+//      (una plataforma a la que no se llega de ninguna forma confunde al jugador).
+//   4) Las palabras no están dentro de bloques ni encima de pinchos, y hay suficientes.
 // Lo usa una prueba EditMode (MapsTests) y el menú WordRunner > Validar mapas.
 // ============================================================================
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using WordRunner.Levels;
+using WordRunner.Player;
 
 namespace WordRunner.EditorTools
 {
     public static class MapValidator
     {
-        public const int MaxSolidRise = 2;      // subir a un bloque sólido (salto de 3.6 con margen cómodo)
-        public const int MaxPlatformRise = 3;   // subir a una plataforma one-way
-        public const int MaxSpringRise = 6;     // trampolín
-        public const float MaxPickupHeight = 3.4f; // altura de una palabra sobre la superficie para tocarla saltando
-
-        private enum Kind { Solid, OneWay }
-
-        [MenuItem("WordRunner/Validar mapas (alcanzables)", priority = 42)]
+        [MenuItem("WordRunner/Validar mapas (ida y vuelta)", priority = 42)]
         public static void ValidateMenu()
         {
             var problems = ValidateAll();
-            if (problems.Count == 0) Debug.Log("[Mapas] Todo es alcanzable sin escalar paredes.");
+            if (problems.Count == 0) Debug.Log("[Mapas] Todo se alcanza y desde todas partes se puede volver.");
             else foreach (var p in problems) Debug.LogWarning("[Mapas] " + p);
         }
 
         /// <summary>Problemas de todos los mapas del juego (lista vacía = todo correcto).</summary>
-        public static List<string> ValidateAll()
+        public static List<string> ValidateAll() => WordRunnerBuilder.AllMapSpecs().SelectMany(Validate).ToList();
+
+        internal static MapGeometry Geometry(ContentFactory.MapSpec s)
         {
-            var problems = new List<string>();
-            foreach (var spec in WordRunnerBuilder.AllMapSpecs()) problems.AddRange(Validate(spec));
-            return problems;
+            var g = new MapGeometry { name = s.name, width = s.width };
+            foreach (var (x0, x1, h) in s.ground)
+                for (int x = x0; x < x1; x++) for (int y = -4; y < h; y++) g.solid.Add((x, y));
+            foreach (var (bx, by, bw, bh) in s.blocks)
+                for (int x = bx; x < bx + bw; x++) for (int y = by; y < by + bh; y++) g.solid.Add((x, y));
+            foreach (var (px, py, len) in s.platforms) for (int i = 0; i < len; i++) g.oneWay.Add((px + i, py));
+            foreach (var sp in s.spikes) g.spikes.Add(sp);
+            g.springs.AddRange(s.springs);
+            foreach (var (pos, travel, _) in s.movers) g.movers.Add((pos, travel));
+            return g;
         }
 
         internal static List<string> Validate(ContentFactory.MapSpec s)
         {
             var problems = new List<string>();
-            var solid = new HashSet<(int, int)>();
-            foreach (var (x0, x1, h) in s.ground)
-                for (int x = x0; x < x1; x++) for (int y = -4; y < h; y++) solid.Add((x, y));
-            foreach (var (bx, by, bw, bh) in s.blocks)
-                for (int x = bx; x < bx + bw; x++) for (int y = by; y < by + bh; y++) solid.Add((x, y));
-            bool Solid(int x, int y) => solid.Contains((x, y));
+            var map = Geometry(s);
+            var nav = new MapNavigation(map, ScriptableObject.CreateInstance<PlayerMovementConfig>());
 
-            // --- Casillas donde se puede estar de pie: (columna, altura de los pies) ---
-            var stand = new Dictionary<(int, int), Kind>();
-            foreach (var (x, y) in solid)
-                if (!Solid(x, y + 1) && x >= 0 && x < s.width) stand[(x, y + 1)] = Kind.Solid;
-            foreach (var (px, py, len) in s.platforms)
-                for (int i = 0; i < len; i++)
-                    if (!Solid(px + i, py + 1)) stand.TryAdd((px + i, py + 1), Kind.OneWay);
-            foreach (var (pos, travel, _) in s.movers)
-            {
-                int xa = Mathf.FloorToInt(Mathf.Min(pos.x, pos.x + travel.x) - 1.5f);
-                int xb = Mathf.CeilToInt(Mathf.Max(pos.x, pos.x + travel.x) + 1.5f) - 1;
-                int ya = Mathf.RoundToInt(Mathf.Min(pos.y, pos.y + travel.y) + 0.25f);
-                int yb = Mathf.RoundToInt(Mathf.Max(pos.y, pos.y + travel.y) + 0.25f);
-                for (int x = xa; x <= xb; x++) for (int y = ya; y <= yb; y++) stand.TryAdd((x, y), Kind.OneWay);
-            }
-            var springs = s.springs.Select(p => (Mathf.FloorToInt(p.x), Mathf.RoundToInt(p.y))).ToList();
-
-            // Spikes: no se puede estar de pie sobre ellos.
-            foreach (var (sx, sy) in s.spikes) stand.Remove((sx, sy));
-
-            // --- Búsqueda en anchura desde el inicio ---
-            var start = Nearest(stand, s.playerStart);
+            var start = nav.Nearest(s.playerStart);
             if (start == null) { problems.Add($"{s.name}: el inicio no está sobre el suelo"); return problems; }
-            var reached = new HashSet<(int, int)> { start.Value };
-            var queue = new Queue<(int, int)>();
-            queue.Enqueue(start.Value);
-            var cells = stand.Keys.ToList();
-            while (queue.Count > 0)
-            {
-                var (x1, y1) = queue.Dequeue();
-                bool onSpring = springs.Any(sp => Math.Abs(sp.Item1 - x1) <= 0 && sp.Item2 == y1);
-                foreach (var c in cells)
-                {
-                    if (reached.Contains(c)) continue;
-                    var (x2, y2) = c;
-                    int dx = Math.Abs(x2 - x1), dy = y2 - y1;
-                    bool ok;
-                    if (dy <= 0) ok = dx <= 4 + Math.Min(3, -dy / 2);
-                    else
-                    {
-                        int maxRise = stand[c] == Kind.OneWay ? MaxPlatformRise : MaxSolidRise;
-                        ok = dy <= maxRise && dx <= (dy <= 1 ? 4 : 3);
-                        if (!ok && onSpring) ok = dy <= MaxSpringRise && dx <= 2;
-                    }
-                    // Un salto hacia arriba no puede atravesar un bloque sólido justo encima del jugador.
-                    if (ok && dy > 0 && Solid(x1, y1 + 2) && dx <= 1) ok = false;
-                    if (!ok) continue;
-                    reached.Add(c);
-                    queue.Enqueue(c);
-                }
-            }
+            var reach = nav.Reach(new[] { start.index }, nav.Easy);                  // ir (cómodo)
+            var could = nav.Reach(new[] { start.index }, nav.Any);                   // a dónde podría llegar o caer
+            var back = nav.Reach(new[] { start.index }, nav.Easy, reverse: true);    // desde dónde se vuelve (cómodo)
 
-            // --- Lo que debe poder alcanzarse ---
-            void Require(string what, Vector2 p, float maxHeight)
+            var traps = could.Where(i => !back.Contains(i)).Select(i => nav.Nodes[i]).OrderBy(n => n.x).ToList();
+            if (traps.Count > 0)
+                problems.Add($"{s.name}: desde {traps.Count} lugares no se puede volver: {string.Join(" ", traps.Take(40))}");
+
+            var unreachable = nav.Nodes.Where(n => !reach.Contains(n.index)).OrderBy(n => n.x).ToList();
+            if (unreachable.Count > 0)
+                problems.Add($"{s.name}: a {unreachable.Count} superficies no se puede llegar: {string.Join(" ", unreachable.Take(60))}");
+
+            foreach (var w in s.spawnPoints)
             {
-                bool hit = reached.Any(c => Mathf.Abs(c.Item1 + 0.5f - p.x) <= 1.5f && p.y - c.Item2 >= -0.2f && p.y - c.Item2 <= maxHeight);
-                if (!hit) problems.Add($"{s.name}: {what} en ({p.x}, {p.y}) es inalcanzable");
-                if (Solid(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y))) problems.Add($"{s.name}: {what} en ({p.x}, {p.y}) está dentro de un bloque");
+                if (!nav.NodesTouching(w).Any(reach.Contains)) problems.Add($"{s.name}: la palabra en ({w.x}, {w.y}) es inalcanzable");
+                if (map.Solid(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y))) problems.Add($"{s.name}: la palabra en ({w.x}, {w.y}) está dentro de un bloque");
+                if (s.spikes.Any(k => Mathf.Abs(k.x + 0.5f - w.x) < 0.8f && w.y - k.y < 1.6f && w.y >= k.y))
+                    problems.Add($"{s.name}: la palabra en ({w.x}, {w.y}) está encima de pinchos");
             }
-            foreach (var sp in s.spawnPoints) Require("la palabra", sp, MaxPickupHeight);
-            foreach (var cp in s.checkpoints) Require("la bandera", cp, 0.6f);
-            Require("la puerta", s.door, 0.6f);
-            if (s.spawnPoints.Length < 12) problems.Add($"{s.name}: solo {s.spawnPoints.Length} puntos de palabra (hacen falta 12 para 6 palabras + distractores)");
-            foreach (var sp in s.spawnPoints)
-                if (s.spikes.Any(k => Mathf.Abs(k.x + 0.5f - sp.x) < 0.8f && sp.y - k.y < 1.6f && sp.y >= k.y))
-                    problems.Add($"{s.name}: la palabra en ({sp.x}, {sp.y}) está encima de pinchos");
+            void Stand(string what, Vector2 p)
+            {
+                var n = nav.Nearest(p, 0.8f, 0.3f, movers: false);
+                if (n == null || !reach.Contains(n.index)) problems.Add($"{s.name}: {what} en ({p.x}, {p.y}) es inalcanzable");
+            }
+            foreach (var cp in s.checkpoints) Stand("la bandera", cp);
+            Stand("la puerta", s.door);
+            // 6 palabras como máximo + 5 distractores (A2 · Avanzado en modo desafío).
+            if (s.spawnPoints.Length < 12) problems.Add($"{s.name}: solo {s.spawnPoints.Length} puntos de palabra (hacen falta 12)");
             return problems;
-        }
-
-        private static (int, int)? Nearest(Dictionary<(int, int), Kind> stand, Vector2 p)
-        {
-            (int, int)? best = null;
-            float bestD = 1.2f;
-            foreach (var c in stand.Keys)
-            {
-                float d = Mathf.Abs(c.Item1 + 0.5f - p.x) + Mathf.Abs(c.Item2 - p.y);
-                if (d < bestD) { bestD = d; best = c; }
-            }
-            return best;
         }
     }
 }

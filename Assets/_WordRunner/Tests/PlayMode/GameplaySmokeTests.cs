@@ -277,6 +277,19 @@ namespace WordRunner.Tests
         }
 
         [UnityTest]
+        public IEnumerator Checkpoint_TheLastOneTouchedCounts_EvenWhenGoingBack()
+        {
+            var flags = Object.FindObjectsByType<Checkpoint>(FindObjectsSortMode.None).OrderBy(c => c.transform.position.x).ToArray();
+            Assert.GreaterOrEqual(flags.Length, 2);
+            var health = Player.GetComponent<PlayerHealth>();
+            foreach (int i in new[] { 0, 1, 0 }) // primera, segunda y de vuelta a la primera
+            {
+                yield return Touch(Player, (Vector2)flags[i].transform.position + Vector2.up * 0.6f);
+                Assert.AreEqual(flags[i].transform.position.x, health.RespawnPoint.x, 0.01f, "Se reaparece en la última bandera tocada");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DiscardLast_ReturnsWordToWorld()
         {
             var player = Player;

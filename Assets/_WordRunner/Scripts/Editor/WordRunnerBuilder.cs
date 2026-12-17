@@ -182,7 +182,8 @@ namespace WordRunner.EditorTools
         {
             var s = new ContentFactory.MapSpec { name = "Level_02_Map", width = 78, height = 18 };
             s.ground.AddRange(new[] { (-4, 0, 14), (0, 14, 3), (17, 30, 3), (30, 38, 5), (45, 52, 3), (52, 60, 4), (60, 78, 3), (78, 82, 14) });
-            s.platforms.AddRange(new[] { (6, 5, 3), (9, 8, 2), (23, 5, 3), (32, 7, 3), (54, 6, 3), (64, 5, 3) });
+            // (40, 2, 3): paso fijo sobre el foso, para poder VOLVER sin depender de la plataforma móvil.
+            s.platforms.AddRange(new[] { (6, 5, 3), (9, 8, 2), (23, 5, 3), (32, 7, 3), (40, 2, 3), (54, 6, 3), (64, 5, 3) });
             s.spikes.AddRange(new[] { (21, 3), (22, 3), (48, 3), (49, 3) });
             s.checkpoints.AddRange(new[] { new Vector2(31.5f, 5f), new Vector2(53.5f, 4f) });
             s.movers.Add((new Vector2(39.5f, 4.75f), new Vector2(4f, 0f), 2.2f));
@@ -265,7 +266,8 @@ namespace WordRunner.EditorTools
             };
             s.ground.AddRange(new[] { (-4, 0, 16), (0, 56, 3), (56, 60, 16) });
             s.blocks.AddRange(new[] { (12, 3, 3, 2), (15, 3, 3, 4), (18, 3, 3, 6) });
-            s.platforms.AddRange(new[] { (22, 11, 3), (17, 14, 3), (22, 17, 3), (27, 19, 5), (33, 16, 3), (37, 13, 3), (43, 7, 3), (50, 7, 3) });
+            // (25, 5, 2) y (22, 8, 2): escalera para VOLVER a subir al acantilado desde el valle.
+            s.platforms.AddRange(new[] { (25, 5, 2), (22, 8, 2), (22, 11, 3), (17, 14, 3), (22, 17, 3), (27, 19, 5), (33, 16, 3), (37, 13, 3), (43, 7, 3), (50, 7, 3) });
             s.springs.AddRange(new[] { new Vector2(44.5f, 3f), new Vector2(51.5f, 3f) });
             s.spikes.AddRange(new[] { (40, 3), (41, 3), (47, 3), (48, 3) });
             s.checkpoints.AddRange(new[] { new Vector2(29.5f, 20f), new Vector2(37.5f, 3f) });
@@ -347,7 +349,8 @@ namespace WordRunner.EditorTools
             };
             s.ground.AddRange(new[] { (-4, 0, 16), (0, 20, 3), (20, 26, 5), (26, 40, 3), (40, 52, 3), (52, 58, 7), (58, 76, 3), (76, 80, 16) });
             s.blocks.AddRange(new[] { (6, 10, 10, 2), (27, 8, 12, 2), (44, 9, 8, 2), (69, 11, 5, 2) });
-            s.platforms.AddRange(new[] { (6, 4, 2), (9, 6, 3), (49, 4, 2), (61, 7, 3), (65, 10, 3) });
+            // (18, 7, 2) y (16, 10, 2): subida desde el escalón de piedra a la isla alta del comienzo.
+            s.platforms.AddRange(new[] { (6, 4, 2), (9, 6, 3), (18, 7, 2), (16, 10, 2), (49, 4, 2), (61, 7, 3), (65, 10, 3) });
             s.movers.Add((new Vector2(42.5f, 3.75f), new Vector2(0f, 8f), 2.2f));
             s.springs.Add(new Vector2(62.5f, 3f));
             s.spikes.AddRange(new[] { (29, 3), (30, 3), (34, 3), (35, 3), (47, 3), (48, 3), (71, 3), (72, 3) });
@@ -357,13 +360,14 @@ namespace WordRunner.EditorTools
             s.deco.AddRange(new (string, Vector2)[]
             {
                 ("deco_sign", new Vector2(5f, 3f)), ("deco_bush", new Vector2(14f, 3f)), ("deco_flower", new Vector2(32f, 3f)),
+                ("deco_bush", new Vector2(7.5f, 12f)), ("deco_flower", new Vector2(13f, 12f)),
                 ("deco_flower", new Vector2(45f, 11f)), ("deco_bush", new Vector2(55f, 7f)), ("deco_flower", new Vector2(70.5f, 13f)),
             });
             s.playerStart = new Vector2(2.5f, 3f);
             s.door = new Vector2(74.5f, 3f);
             s.spawnPoints = new[]
             {
-                new Vector2(4f, 4.1f), new Vector2(10.5f, 8.1f), new Vector2(13f, 4.1f), new Vector2(18f, 4.1f),
+                new Vector2(4f, 4.1f), new Vector2(10.5f, 8.1f), new Vector2(10.5f, 13.1f), new Vector2(13f, 4.1f), new Vector2(18f, 4.1f),
                 new Vector2(23f, 6.1f), new Vector2(27.5f, 4.1f), new Vector2(32f, 4.1f), new Vector2(37.5f, 4.1f),
                 new Vector2(46f, 12.1f), new Vector2(49.5f, 12.1f), new Vector2(50f, 6.1f), new Vector2(55f, 8.1f),
                 new Vector2(62f, 9.1f), new Vector2(66.5f, 12.1f), new Vector2(71.5f, 14.1f), new Vector2(59.5f, 4.1f),
@@ -388,7 +392,8 @@ namespace WordRunner.EditorTools
             };
             s.ground.AddRange(new[] { (-4, 0, 16), (0, 10, 4), (78, 84, 4), (84, 88, 16) });
             s.blocks.AddRange(new[] { (13, 3, 5, 2), (20, 5, 4, 2), (33, 6, 5, 2), (53, 4, 6, 2), (61, 6, 4, 2), (74, 6, 4, 2) });
-            s.platforms.AddRange(new[] { (35, 12, 3), (40, 14, 3), (45, 12, 3) });
+            // (78, 5, 2): escalón para VOLVER de la zona de la puerta a la última isla.
+            s.platforms.AddRange(new[] { (35, 12, 3), (40, 14, 3), (45, 12, 3), (78, 5, 2) });
             s.movers.AddRange(new[]
             {
                 (new Vector2(27.5f, 7.75f), new Vector2(3f, 0f), 2.2f),

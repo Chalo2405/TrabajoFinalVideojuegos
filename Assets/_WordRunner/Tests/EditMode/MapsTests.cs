@@ -1,6 +1,6 @@
 // ============================================================================
 // Los 6 mapas deben tener un plataformeo con sentido: todas las palabras, banderas
-// y la puerta alcanzables desde el inicio, sin escalar paredes (MapValidator).
+// y la puerta alcanzables desde el inicio, y siempre con forma de volver (MapValidator).
 // ============================================================================
 using NUnit.Framework;
 using WordRunner.EditorTools;
@@ -10,7 +10,7 @@ namespace WordRunner.Tests
     public class MapsTests
     {
         [Test]
-        public void EveryWordCheckpointAndDoor_IsReachable_WithoutClimbingWalls()
+        public void EveryWordCheckpointAndDoor_IsReachable_AndThereIsAlwaysAWayBack()
         {
             var problems = MapValidator.ValidateAll();
             Assert.IsEmpty(problems, "Problemas de plataformeo:\n" + string.Join("\n", problems));
